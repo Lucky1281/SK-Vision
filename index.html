@@ -1098,12 +1098,13 @@ function enterVR() {
 }
 
 function exitVR() {
- document.getElementById("vrLaunch").style.display = "block";
+  document.getElementById("vrMode").classList.remove("active");
+  document.getElementById("vrLaunch").style.display = "block";
 
   if (document.fullscreenElement) {
     document.exitFullscreen().catch(() => {});
   }
-}
+   }
 
 function vrFullscreen() {
   const vr = document.getElementById("vrMode");
@@ -1114,7 +1115,7 @@ function vrFullscreen() {
     });
   }
 }
-
+</script>
 <!-- SK VISION VR MODE -->
 <div id="vrMode" class="vr-mode">
   <div class="vr-header">
@@ -1144,7 +1145,6 @@ function vrFullscreen() {
   🥽 ENTER VR MODE
 </button>
 
-</script>
 <style>
 /* SK VISION VR STYLING */
 
