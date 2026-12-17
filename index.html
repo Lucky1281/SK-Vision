@@ -1069,5 +1069,144 @@ $('#go').addEventListener('click', async () => {
 });
 }
 </script>
+// SK VISION VR ENGINE
+
+function enterVR() {
+  const vr = document.getElementById("vrMode");
+
+  const dashboard = document.querySelector("body");
+
+  const left = document.getElementById("vrLeft");
+  const right = document.getElementById("vrRight");
+
+  // Show the same dashboard in two VR panels
+  const content = Array.from(dashboard.children)
+    .filter(el =>
+      el.id !== "vrMode" &&
+      el.id !== "vrLaunch"
+    )
+    .map(el => el.outerHTML)
+    .join("");
+
+  left.innerHTML = content;
+  right.innerHTML = content;
+
+  vr.classList.add("active");
+
+  document.getElementById("vrLaunch").style.display = "none";
+}
+
+function exitVR() {
+  document.getElementById("vrMode")
+    .classList.remove("active");
+
+  document.getElementById("vrLaunch")
+    .style.display = "block";
+
+  if (document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+function vrFullscreen() {
+  const vr = document.getElementById("vrMode");
+
+  if (vr.requestFullscreen) {
+    vr.requestFullscreen().catch(() => {
+      alert("Fullscreen is not supported");
+    });
+  }
+}
+
+<!-- SK VISION VR MODE -->
+<div id="vrMode" class="vr-mode">
+  <div class="vr-header">
+    <h2>SK VISION VR</h2>
+    <button onclick="exitVR()">✕ EXIT VR</button>
+  </div>
+
+  <div class="vr-eyes">
+    <div class="vr-eye">
+      <div class="vr-label">LEFT EYE</div>
+      <div id="vrLeft" class="vr-dashboard"></div>
+    </div>
+
+    <div class="vr-eye">
+      <div class="vr-label">RIGHT EYE</div>
+      <div id="vrRight" class="vr-dashboard"></div>
+    </div>
+  </div>
+
+  <div class="vr-controls">
+    <button onclick="vrFullscreen()">⛶ FULLSCREEN</button>
+    <button onclick="exitVR()">NORMAL MODE</button>
+  </div>
+</div>
+   
+<button id="vrLaunch" onclick="enterVR()">
+  🥽 ENTER VR MODE
+</button>
+
+<style>
+/* SK VISION VR STYLING */
+
+#vrLaunch {
+  background: #00e5ff;
+  color: #000;
+  padding: 14px 22px;
+  border: none;
+  border-radius: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 12px;
+}
+
+.vr-mode {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #020713;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.vr-mode.active {
+  display: flex;
+  flex-direction: column;
+}
+
+.vr-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: #07182a;
+}
+
+.vr-eyes {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  gap: 3px;
+  padding: 5px;
+}
+
+.vr-eye {
+  width: 50%;
+  overflow: auto;
+  border: 2px solid #00e5ff;
+  border-radius: 12px;
+  background: #07111f;
+  padding: 8px;
+}
+
+.vr-controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+}
+</style>
 </body>
 </html>
