@@ -121,7 +121,7 @@ body:not(.started) #topNav,body:not(.started) #worldQuick,body:not(.started) #hu
 #vrStatus{margin-left:auto}
 #menuBtn{min-width:154px;font-size:15px}
 #menu{max-width:560px}
-#vrLaunch{display:none!important}
+#vrLaunch{display:none}
 #brandMark{transform:translateY(58px)}
 @media(max-width:650px){#brandMark{display:block}#brandMark b{font-size:14px}#brandMark small{font-size:9px}#vrStatus{padding:7px 9px;font-size:10px}#vrStatus button{min-height:32px;font-size:10px}#menuBtn{min-width:148px;font-size:14px}}
 
@@ -1519,7 +1519,7 @@ document.addEventListener('keydown', e => {
 .vr-root{position:absolute;left:0;top:0;width:100vw;height:100dvh;overflow:hidden;transform-origin:top left;transform:scaleX(.5) scaleY(1);background:#000}
 .vr-root>*{box-sizing:border-box}
 /* Keep the dual-eye view clean, but retain Menu, Photo and Sound controls */
-.vr-root #topNav,.vr-root #worldQuick,.vr-root #vrLaunch{display:none!important}
+.vr-root #topNav,.vr-root #worldQuick,.vr-root #vrLaunch{display:none}
 .vr-root #hud{display:block!important;z-index:50;pointer-events:none}
 .vr-root #chip,.vr-root .tbar,.vr-root #toast,.vr-root #ring{display:none!important}
 .vr-root #menuBtn,.vr-root #shotBtn,.vr-root #sndBtn{display:block!important;pointer-events:auto;z-index:60}
