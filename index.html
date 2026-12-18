@@ -1221,11 +1221,12 @@ $('#go').addEventListener('click', async () => {
     st('Opening camera…');
     const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 640}, height: {ideal: 480}, frameRate: {ideal: 24, max: 30}}});
     cam.srcObject = s; await cam.play();
+    if (!cam.videoWidth) await new Promise(resolve => { cam.addEventListener('loadedmetadata', resolve, {once:true}); setTimeout(resolve, 2500); });
   } catch {
     st('Camera blocked. Open this link in Safari and allow camera access.'); $('#go').disabled = false; return;
   }
-  st('Loading hand tracking (about 8 MB)…');
-  try { await loadHands(st); } catch { toast('Hand tracking failed to load. Finger taps still work'); }
+  st('Preparing your VR space…');
+  try { await loadHands(st); } catch { toast('Hand tracking could not load. Touch controls are still available'); }
   document.body.classList.add('started');
   $('#start').remove();
   loadYT('aqz-KE-bpKQ');
@@ -1310,6 +1311,7 @@ function enterVR() {
   vrBuildEye('vrLeft');
   vrBuildEye('vrRight');
   vr.classList.add('active');
+  document.body.classList.add('vr-active');
   document.getElementById('vrLaunch').style.display = 'none';
   vrSyncTimer = window.setInterval(() => {
     if (!document.getElementById('vrMode').classList.contains('active')) return;
@@ -1320,6 +1322,7 @@ function enterVR() {
 function exitVR() {
   const vr = document.getElementById('vrMode');
   if (vr) vr.classList.remove('active');
+  document.body.classList.remove('vr-active');
   if (vrSyncTimer) window.clearInterval(vrSyncTimer);
   vrSyncTimer = 0;
   ['vrLeft','vrRight'].forEach(id => {
@@ -1375,6 +1378,10 @@ document.addEventListener('keydown', e => {
 .vr-dashboard{position:absolute;inset:0;overflow:hidden}
 .vr-root{position:absolute;left:0;top:0;width:100vw;height:100dvh;overflow:hidden;transform-origin:top left;transform:scaleX(.5) scaleY(1);background:#000}
 .vr-root>*{box-sizing:border-box}
+/* Clean headset view: keep navigation, HUD and floating app icons out of both eyes */
+.vr-root #topNav,.vr-root #worldQuick,.vr-root #hud,.vr-root #vrLaunch{display:none!important}
+.vr-root #world{inset:0}
+
 .vr-controls{height:42px;flex:0 0 42px;display:flex;justify-content:center;align-items:center;gap:10px;padding:4px}
 @media(orientation:landscape){.vr-header,.vr-controls{height:34px;flex-basis:34px}}
 </style>
