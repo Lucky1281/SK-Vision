@@ -151,6 +151,24 @@ body:not(.started) #topNav,body:not(.started) #worldQuick,body:not(.started) #hu
 
 #start .welcome-kicker{color:#a9c8dc;font-size:11px;font-weight:800;letter-spacing:3px;margin:0 0 4px}
 #start .device-chip{display:inline-flex;align-items:center;margin:-7px 0 17px;padding:7px 11px;border:1px solid rgba(125,205,245,.2);border-radius:999px;background:rgba(120,190,230,.07);color:#a9d9ee;font-size:11px}
+
+#start .onboarding-card{width:min(100%,470px)}
+#start .onboard-page{display:none}
+#start .onboard-page.active{display:block;animation:onboardIn .28s ease}
+@keyframes onboardIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+#start .onboard-highlight{padding:18px;margin:20px 0;border:1px solid rgba(100,210,255,.18);border-radius:16px;background:rgba(0,190,230,.07);color:#bfeeff;font-size:14px;line-height:1.6}
+#start .onboard-next,#start .onboard-back{min-height:52px;padding:0 17px;border-radius:14px;font-size:13px;font-weight:900;letter-spacing:.5px}
+#start .onboard-next{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;border:1px solid rgba(255,255,255,.2);background:linear-gradient(100deg,#00c9e9,#48e3f2);color:#03202b}
+#start .onboard-back{border:1px solid rgba(130,196,230,.25);background:rgba(120,190,230,.08);color:#c9e5f4}
+#start .onboard-actions{display:flex;gap:10px;margin-top:12px}
+#start .onboard-actions .onboard-next{flex:1}
+#start .permission-item{display:grid;gap:5px;padding:13px 15px;margin:10px 0;border:1px solid rgba(130,196,230,.15);border-radius:14px;background:rgba(120,190,230,.055)}
+#start .permission-item b{color:#eaf8ff;font-size:13px}
+#start .permission-item span{color:#a9bfd0;font-size:12px;line-height:1.5}
+#start .onboard-dots{display:flex;justify-content:center;gap:7px;margin:17px 0 0}
+#start .onboard-dots i{width:7px;height:7px;border-radius:50%;background:#476276}
+#start .onboard-dots i.current{width:22px;border-radius:8px;background:#42dff3}
+#start #go{flex:1;margin:0}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -224,21 +242,39 @@ body:not(.started) #topNav,body:not(.started) #worldQuick,body:not(.started) #hu
 </div>
 
 <div id="start">
-  <div class="card">
-    <div class="welcome-tag">🥽 YOUR PERSONAL VR SPACE</div>
-    <div class="welcome-kicker">WELCOME TO</div>
-    <h1>Anshu <span>Project</span></h1>
-    <p class="intro">Your iPhone as a mini mixed-reality headset. Camera passthrough, hand tracking, floating screens, 3D objects and games, all in the browser.</p>
-    <div class="device-chip" id="deviceInfo">📱 Checking your device…</div>
-    <div class="start-features">
-      <div><b>🌍 Explore Worlds</b><small>Discover Room, Forest, Ocean and Space.</small></div>
-      <div><b>✋ Hand Interaction</b><small>Use hand tracking and touch controls.</small></div>
-      <div><b>🪟 Floating Screens</b><small>Open YouTube, browser and other experiences.</small></div>
-      <div><b>🎮 Play & Create</b><small>Try games, 3D objects and creative tools.</small></div>
+  <div class="card onboarding-card">
+    <div class="onboard-page active" data-page="0">
+      <div class="welcome-tag">🥽 YOUR PERSONAL VR SPACE</div>
+      <div class="welcome-kicker">WELCOME TO</div>
+      <h1>Anshu <span>Project</span></h1>
+      <p class="intro">Your iPhone as a mini mixed-reality headset. Camera passthrough, hand tracking, floating screens, 3D objects and games, all in the browser.</p>
+      <div class="device-chip" id="deviceInfo">📱 Checking your device…</div>
+      <div class="onboard-highlight">A new way to explore, interact and experience your digital world.</div>
+      <button class="onboard-next" data-next="1">LET'S EXPLORE <b>➜</b></button>
     </div>
-    <div class="setup-note"><b>🔐 First-time permissions</b><span>On your first start, your browser may ask for Camera and Motion access. Choose Allow to enable camera passthrough and movement controls. Your browser normally remembers this choice, so it should not ask again unless you reset or revoke permission. Hold your phone steadily and keep your free hand visible to the back camera; bright, even lighting helps tracking.</span></div>
-    <button id="go"><span>ENTER YOUR VR WORLD</span><b>➜</b></button>
-    <div id="st"></div>
+    <div class="onboard-page" data-page="1">
+      <div class="welcome-tag">✨ WHAT YOU CAN DO</div>
+      <h1>Explore <span>More</span></h1>
+      <p class="intro">Your VR space brings useful tools and immersive experiences together.</p>
+      <div class="start-features">
+        <div><b>🌍 Explore Worlds</b><small>Discover Room, Forest, Ocean and Space.</small></div>
+        <div><b>✋ Hand Interaction</b><small>Use hand tracking and touch controls.</small></div>
+        <div><b>🪟 Floating Screens</b><small>Open YouTube, browser and other experiences.</small></div>
+        <div><b>🎮 Play & Create</b><small>Try games, 3D objects and creative tools.</small></div>
+      </div>
+      <div class="onboard-actions"><button class="onboard-back" data-back="0">← BACK</button><button class="onboard-next" data-next="2">CONTINUE ➜</button></div>
+    </div>
+    <div class="onboard-page" data-page="2">
+      <div class="welcome-tag">🔐 QUICK SETUP</div>
+      <h1>Ready <span>to Start?</span></h1>
+      <p class="intro">A couple of browser permissions help the experience work properly.</p>
+      <div class="permission-item"><b>📷 Camera access</b><span>Needed for live camera passthrough and hand tracking. Choose Allow when your browser asks.</span></div>
+      <div class="permission-item"><b>🧭 Motion access</b><span>Used for phone movement and orientation controls. Some browsers show a separate permission prompt.</span></div>
+      <div class="setup-note"><b>Your privacy</b><span>Permissions are controlled by your browser and device. We cannot grant them for you. Your browser usually remembers your choice; if you block access, you can change it in browser site settings. No microphone permission is needed to start.</span></div>
+      <div class="onboard-actions"><button class="onboard-back" data-back="1">← BACK</button><button id="go"><span>ALLOW & ENTER VR</span><b>➜</b></button></div>
+      <div id="st"></div>
+    </div>
+    <div class="onboard-dots"><i class="current"></i><i></i><i></i></div>
     <div class="start-foot">MADE TO EXPLORE · BUILT FOR MOBILE</div>
   </div>
 </div>
@@ -1270,6 +1306,17 @@ addEventListener('pointerup', () => { touchTip = null; });
   else if(/Macintosh|Windows|Linux/i.test(ua)) label='💻 Computer / Laptop';
   const el=document.getElementById('deviceInfo');
   if(el) el.textContent='Detected device: '+label;
+})();
+/* Three-step first-run onboarding navigation */
+(function setupOnboarding(){
+  const pages=[...document.querySelectorAll('#start .onboard-page')];
+  const dots=[...document.querySelectorAll('#start .onboard-dots i')];
+  function showPage(n){
+    pages.forEach((p,i)=>p.classList.toggle('active',i===n));
+    dots.forEach((d,i)=>d.classList.toggle('current',i===n));
+  }
+  document.querySelectorAll('#start [data-next]').forEach(b=>b.addEventListener('click',()=>showPage(Number(b.dataset.next))));
+  document.querySelectorAll('#start [data-back]').forEach(b=>b.addEventListener('click',()=>showPage(Number(b.dataset.back))));
 })();
 /* ---------- start ---------- */
 $('#go').addEventListener('click', async () => {
