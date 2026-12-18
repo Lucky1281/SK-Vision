@@ -179,6 +179,27 @@ body:not(.started) #topNav,body:not(.started) #worldQuick,body:not(.started) #hu
 #start .onboard-dots i{width:7px;height:7px;border-radius:50%;background:#476276}
 #start .onboard-dots i.current{width:22px;border-radius:8px;background:#42dff3}
 #start #go{flex:1;margin:0}
+
+/* Mobile onboarding fit: keep the primary action reachable without page scrolling */
+#start{box-sizing:border-box;overflow:hidden;padding: max(10px,env(safe-area-inset-top)) 14px max(10px,env(safe-area-inset-bottom))}
+#start .onboarding-card{box-sizing:border-box;width:min(100%,520px);max-height:calc(100dvh - max(20px,env(safe-area-inset-top)) - max(20px,env(safe-area-inset-bottom)));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#start .onboard-page{box-sizing:border-box;min-height:0;height:auto;padding:clamp(16px,3.2vh,26px) clamp(18px,4vw,30px)}
+#start .onboard-page.active{justify-content:flex-start}
+#start .welcome-tag{margin-bottom:clamp(8px,1.8vh,16px)}
+#start p.intro{margin-bottom:clamp(10px,2vh,16px);line-height:1.5}
+#start .onboard-highlight{margin:clamp(10px,2vh,16px) 0;padding:clamp(12px,2.4vh,18px)}
+#start .onboard-dots{margin:10px 0 0}
+#start .start-foot{margin:8px 0 10px}
+@media(max-height:560px){
+  #start{padding:6px 12px}
+  #start .onboard-page{padding:12px 18px}
+  #start .welcome-tag{margin-bottom:7px}
+  #start h1{font-size:clamp(28px,6vh,36px);margin-bottom:8px}
+  #start p.intro{font-size:12px;line-height:1.35;margin-bottom:8px}
+  #start .device-chip{margin:0 0 8px}
+  #start .onboard-highlight{font-size:12px;line-height:1.4;margin:8px 0;padding:10px}
+  #start .onboard-next,#start .onboard-back{min-height:44px}
+}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
