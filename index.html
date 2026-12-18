@@ -472,6 +472,7 @@ function setWorld(m){
     const b=$('#'+id); if(b) b.classList.toggle('sel',m===key);
   }
 }
+addEventListener('resize', () => { if(world === 'forest') drawForest(); else if(world === 'ocean') drawOcean(); });
 
 /* ---------- 3D objects ---------- */
 const objects = [];
