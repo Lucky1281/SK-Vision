@@ -162,7 +162,7 @@ body:not(.started) #topNav,body:not(.started) #worldQuick,body:not(.started) #hu
   <div id="ring" hidden></div>
   <div id="menu" hidden>
     <h3>Play</h3>
-    <div class="row"><button data-act="draw">Air draw</button><button data-act="game">Pop game</button><button data-act="obj">Add 3D object</button><button data-act="stHere">Stocks</button></div>
+    <div class="row"><button data-act="draw">Air draw</button><button data-act="game">Pop game</button><button data-act="obj">Add 3D object</button></div>
     <h3>World</h3>
     <div class="row"><button data-act="room" id="bRoom" class="sel">My room</button><button data-act="forest" id="bForest">Forest</button><button data-act="space" id="bSpace">Space</button><button data-act="ocean" id="bOcean">Ocean</button></div><h3>Motion bike ride</h3><div class="row"><button data-act="ride" id="rideBtn">🏍 Start Ride</button><button data-act="rideCenter">Recalibrate tilt</button></div><p id="rideHint" class="sub">Tilt phone forward to accelerate; tilt left/right to steer.</p>
     <h3>PS5 cast</h3>
@@ -284,7 +284,7 @@ const KROWS = ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 const kb = makePanel(`<div class="kout"><span class="ktext"></span><i class="kcar"></i></div>
   ${KROWS.map(r => `<div class="krow">${[...r].map(c => `<button class="key" data-act="key" data-k="${c}">${c}</button>`).join('')}</div>`).join('')}
   <div class="krow"><button class="key" data-act="key" data-k=".">.</button><button class="key" data-act="key" data-k="/">/</button><button class="key wide" data-act="key" data-k=" ">space</button><button class="key" data-act="key" data-k="-">-</button><button class="key" data-act="bksp">⌫</button></div>
-  <div class="krow"><button data-act="kClear">Clear</button><button data-act="kGo" class="kgo">Search / Go</button><button data-act="kYT">Play YT link</button><button data-act="kStock">Stock chart</button><button data-act="kClose">Close</button></div>`, 760, 'kbp', 1350);
+  <div class="krow"><button data-act="kClear">Clear</button><button data-act="kGo" class="kgo">Search / Go</button><button data-act="kYT">Play YT link</button><button data-act="kClose">Close</button></div>`, 760, 'kbp', 1350);
 kb.element.hidden = true;
 const PLAYLISTS = [['Top Hits', '37i9dQZF1DXcBWIGoYBM5M'], ['Top 50 India', '37i9dQZEVXbLZ52XmnySJg'], ['Top 50 Global', '37i9dQZEVXbMDoHDwVN2tF'], ['Lofi beats', '37i9dQZF1DWWQRwui0ExPn']];
 const sp = makePanel(`
@@ -354,28 +354,6 @@ async function castConnect(code){
   castPeer.on('error', e => psSt(e.type === 'peer-unavailable' ? 'No Mac found with that code. Check the code on the cast page' : 'Connection problem: ' + e.type));
 }
 function psSound(){ const v = castV; if (!v.srcObject) return false; v.muted = false; v.volume = 1; v.play().catch(() => {}); q(ps, '.psSnd').textContent = '🔊 On'; return true; }
-const SYMS = [['Apple', 'NASDAQ:AAPL'], ['Nvidia', 'NASDAQ:NVDA'], ['Tesla', 'NASDAQ:TSLA'], ['Bitcoin', 'BITSTAMP:BTCUSD'], ['Ethereum', 'BITSTAMP:ETHUSD'], ['USD/INR', 'FX_IDC:USDINR'], ['Gold', 'TVC:GOLD'], ['Crude oil', 'TVC:USOIL']];
-const INDIA = [['NIFTY 50', 'NSE:NIFTY'], ['Bank Nifty', 'NSE:BANKNIFTY'], ['Reliance', 'NSE:RELIANCE'], ['TCS', 'NSE:TCS'], ['HDFC Bank', 'NSE:HDFCBANK']];
-const stocks = makePanel(`
-  <div class="wbar"><b class="stTitle" style="font-size:22px;align-self:center;margin-right:auto;padding-left:6px">Markets</b>
-    <button data-act="stOverview">Market overview</button><button data-act="stClose">Close</button></div>
-  <div class="wbox" style="background:#131722"><iframe class="stf" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-  <div class="wlinks">${SYMS.map(([n, s]) => `<button data-act="stSym" data-s="${s}" data-n="${n}">${n}</button>`).join('')}</div>
-  <p class="sub" style="margin:10px 6px 6px">Indian stocks (NSE/BSE) can't be shown inside other apps. Tap one with your finger to open it in TradingView:</p>
-  <div class="wlinks">${INDIA.map(([n, s]) => `<a class="btn" target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s)}">${n} ↗</a>`).join('')}</div>`, 760, 'stockp', 1300);
-stocks.element.hidden = true;
-function stockChart(sym, name){
-  q(stocks, '.stTitle').textContent = name || sym;
-  q(stocks, '.stf').src = 'https://s.tradingview.com/widgetembed/?symbol=' + encodeURIComponent(sym) + '&interval=D&theme=dark&style=1&locale=in&hidesidetoolbar=1&symboledit=1&saveimage=0&withdateranges=1';
-}
-function stockOverview(){
-  q(stocks, '.stTitle').textContent = 'Markets';
-  const cfg = {colorTheme: 'dark', dateRange: '1D', showChart: true, locale: 'en', isTransparent: false, width: '100%', height: '100%',
-    tabs: [{title: 'US', symbols: [{s: 'NASDAQ:AAPL', d: 'Apple'}, {s: 'NASDAQ:NVDA', d: 'Nvidia'}, {s: 'NASDAQ:MSFT', d: 'Microsoft'}, {s: 'NASDAQ:TSLA', d: 'Tesla'}]},
-           {title: 'Crypto', symbols: [{s: 'BITSTAMP:BTCUSD', d: 'Bitcoin'}, {s: 'BITSTAMP:ETHUSD', d: 'Ethereum'}]},
-           {title: 'Forex & gold', symbols: [{s: 'FX_IDC:USDINR', d: 'USD/INR'}, {s: 'FX:EURUSD', d: 'EUR/USD'}, {s: 'TVC:GOLD', d: 'Gold'}, {s: 'TVC:USOIL', d: 'Crude oil'}]}]};
-  q(stocks, '.stf').src = 'https://s.tradingview.com/embed-widget/market-overview/?locale=en#' + encodeURIComponent(JSON.stringify(cfg));
-}
 let kText = '';
 const kShow = () => { q(kb, '.ktext').textContent = kText; };
 function front(o, yOff = 0, yaw = 0){ o.element.hidden = false; toggleMenu(false); const d = fwd().applyAxisAngle(UP, yaw); d.y += yOff; place(o, d.normalize(), o.userData.dist); }
@@ -770,7 +748,7 @@ const APPS = [
   ['Maps', '📍', '#34a853', 'maps'], ['Keyboard', '⌨', '#6c7385', 'kb'], ['Draw', '✎', '#ff4f9a', 'draw'],
   ['Pop game', '🎈', '#ffb020', 'game'], ['3D', '🧊', '#14b8d6', 'obj'], ['Space', '✦', '#6b4cff', 'worldT'],
   ['Instagram', '◎', '#d62976', 'ext', 'https://instagram.com'],
-  ['X', '𝕏', '#222', 'ext', 'https://x.com'], ['Stocks', '📈', '#0f9d58', 'stHere'], ['Netflix', 'N', '#e50914', 'ext', 'https://www.netflix.com'], ['Snapshot', '📸', '#ff7a1a', 'snap'], ['PS5', '🎮', '#2f5bd3', 'psHere'], ['Settings', '⚙', '#555b6e', 'menu']
+  ['X', '𝕏', '#222', 'ext', 'https://x.com'], ['Netflix', 'N', '#e50914', 'ext', 'https://www.netflix.com'], ['Snapshot', '📸', '#ff7a1a', 'snap'], ['PS5', '🎮', '#2f5bd3', 'psHere'], ['Settings', '⚙', '#555b6e', 'menu']
 ];
 const ringEl = $('#ring');
 ringEl.innerHTML = APPS.map(([n, ic, c, a, u], i) => {
@@ -870,9 +848,6 @@ const acts = {
       o.frequency.value = 660; g.gain.value = .25; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .4);
       toast('Heard a beep? Then the phone is fine. If not: volume up, Silent mode off'); } catch { toast('Tap Sound test with your finger'); } },
   resetLayout: () => { try { localStorage.removeItem(LKEY); } catch {} layout(); toast('Layout reset'); },
-  stHere: () => { if (!q(stocks, '.stf').src) stockOverview(); front(stocks); },
-  stSym: e => stockChart(e.dataset.s, e.dataset.n), stOverview: () => stockOverview(), stClose: () => { stocks.element.hidden = true; },
-  kStock: () => { let t = kText.trim().toUpperCase().replace(/\s+/g, ''); if (!t) return toast('Type a stock symbol, like AAPL or BTCUSD'); stockChart(t, t); front(stocks); },
   swapLR: () => { swapLR = !swapLR; toast('Swapped. Your hands are now labelled the other way'); },
   recenter: () => { layout(); objects.forEach((o, i) => o.position.copy(flatFwd().applyAxisAngle(UP, (i - (objects.length - 1) / 2) * .35)).multiplyScalar(900)); toast('Moved everything in front of you'); },
   skel: e => { showSkel = !showSkel; e.textContent = showSkel ? 'Hide hands' : 'Show hands'; },
@@ -1124,7 +1099,7 @@ function handle(dt){
 /* ---------- remember layout (saved on this phone) ---------- */
 const LKEY = 'skv-layout-v1';
 let keepDraw = false; try { keepDraw = localStorage.getItem('skv-keepdraw') === '1'; } catch {}
-const NAMED = {vid, info, clock, web, kb, stocks, sp, ps};
+const NAMED = {vid, info, clock, web, kb, sp, ps};
 for (const o of panels) if (o !== vid) o.element.insertAdjacentHTML('beforeend', '<div class="pctl"><button data-act="pSmall" aria-label="Smaller">−</button><button data-act="pBig" aria-label="Bigger">+</button></div>');
 let homeYaw = 0;
 const yawOf = v => Math.atan2(-v.x, -v.z);
@@ -1132,7 +1107,7 @@ const rel = v => v.clone().applyAxisAngle(UP, -homeYaw).toArray().map(n => Math.
 const abs = a => new THREE.Vector3().fromArray(a).applyAxisAngle(UP, homeYaw);
 function saveLayout(){
   try {
-    const L = {world, yt: ytId, web: webHist[webHist.length - 1] || '', st: q(stocks, '.stf').getAttribute('src') || '', panels: {}, objs: [], strokes: []};
+    const L = {world, yt: ytId, web: webHist[webHist.length - 1] || '', panels: {}, objs: [], strokes: []};
     for (const [k, o] of Object.entries(NAMED)) L.panels[k] = {p: rel(o.position), d: Math.round(o.userData.dist), h: !!o.element.hidden};
     L.objs = objects.map(o => ({k: o.userData.kind, p: rel(o.position), s: +o.scale.x.toFixed(2), r: [+o.rotation.x.toFixed(2), +o.rotation.y.toFixed(2)]}));
     const keyOf = o => Object.keys(NAMED).find(k => NAMED[k] === o);
@@ -1149,7 +1124,6 @@ function restoreLayout(){
     o.userData.dist = v.d || o.userData.dist; o.position.copy(abs(v.p)); o.lookAt(0, 0, 0); o.element.hidden = !!v.h;
   }
   if (L.web){ webHist.push(L.web); q(web, '.wf').src = L.web; q(web, '.wOpen').href = L.web; }
-  if (L.st && !/NSE|BSE/.test(L.st)) q(stocks, '.stf').src = L.st;
   if (!sp.element.hidden) spInit();
   if (L.yt && L.yt !== ytId) loadYT(L.yt);
   for (const d of L.objs || []){ const g = addObject(d.k); g.position.copy(abs(d.p)); g.scale.setScalar(d.s || .7); g.rotation.set(d.r[0], d.r[1], 0); }
@@ -1185,7 +1159,7 @@ function flatOff(){
 }
 
 /* ---------- snapshot: room + screens + 3D + drawings in one picture ---------- */
-const PNAME = {vid: '▶ YouTube', info: 'Hand controls', clock: '', web: '🌐 Browser', kb: '⌨ Keyboard', stocks: '📈 Stocks', sp: '♫ Spotify', ps: '🎮 PS5'};
+const PNAME = {vid: '▶ YouTube', info: 'Hand controls', clock: '', web: '🌐 Browser', kb: '⌨ Keyboard', sp: '♫ Spotify', ps: '🎮 PS5'};
 function snapshot(){
   const c = document.createElement('canvas'); c.width = W * DPR; c.height = H * DPR;
   const x = c.getContext('2d'); x.scale(DPR, DPR);
