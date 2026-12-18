@@ -94,6 +94,25 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 #start ul{margin:0 0 22px;padding-left:20px;color:#c3cce0}
 #go{width:100%;min-height:58px;font-size:19px;background:var(--acc);color:#001018;border:0}
 #st{margin-top:14px;font-size:15px;color:#9fe9ff;min-height:22px}
+
+/* Anshu Project immersive navigation */
+#topNav{position:fixed;z-index:20;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+#brandMark,#mainNav,#vrStatus{pointer-events:auto;background:rgba(3,10,20,.78);border:1px solid rgba(104,208,255,.35);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 8px 28px #0008}
+#brandMark{border-radius:18px;padding:8px 13px;min-width:0}
+#brandMark b{display:block;font-size:17px;line-height:1.15;letter-spacing:.2px}
+#brandMark small{display:block;color:#9bb9d4;font-size:10px}
+#mainNav{display:flex;gap:3px;padding:5px;border-radius:22px;overflow-x:auto}
+#mainNav button{min-height:46px;padding:0 11px;font-size:12px;border:0;background:transparent;white-space:nowrap}
+#mainNav button.sel{background:linear-gradient(135deg,#087dbd,#00d9ff);color:#001522;box-shadow:0 0 18px #00cfff88}
+#vrStatus{border-radius:999px;padding:10px 13px;font-size:12px;white-space:nowrap}
+#vrStatus strong{color:#78ff9c}
+#vrStatus button{min-height:34px;padding:0 9px;margin-left:5px;font-size:11px;background:#06384a;border-color:#00dfff}
+#worldQuick{position:fixed;z-index:18;left:12px;top:100px;display:grid;gap:8px;width:116px;pointer-events:auto}
+#worldQuick button{min-height:72px;border-radius:14px;padding:5px;background:rgba(2,12,24,.76);border:1px solid #4cbde7;font-size:12px;text-align:left;white-space:normal}
+#worldQuick button.sel{border:2px solid #00dfff;box-shadow:0 0 15px #00cfff88}
+#worldQuick span{display:block;color:#a9dff5;font-size:10px}
+@media(max-width:650px){#brandMark{display:none}#mainNav{flex:1;justify-content:space-around}#mainNav button{padding:0 7px;font-size:11px}#vrStatus{padding:8px;font-size:10px}#worldQuick{top:82px;width:86px}#worldQuick button{min-height:60px;font-size:11px}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -104,6 +123,24 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 <div id="world"></div>
 <canvas id="fx"></canvas>
 <canvas id="hands"></canvas>
+
+<div id="topNav">
+  <div id="brandMark"><b>✦ Anshu Project</b><small>Explore · Experience · Enjoy</small></div>
+  <nav id="mainNav" aria-label="Main navigation">
+    <button data-act="navHome" class="sel">⌂ Home</button>
+    <button data-act="navWorld">◎ World</button>
+    <button data-act="navYoutube">▷ YouTube</button>
+    <button data-act="navGames">♧ Games</button>
+    <button data-act="navSettings">⚙ Settings</button>
+  </nav>
+  <div id="vrStatus">🥽 VR Mode <strong id="vrState">OFF</strong><button data-act="vrToggle">ON / OFF</button></div>
+</div>
+<div id="worldQuick">
+  <button data-act="room" id="qRoom" class="sel">My Room<span>LIVE CAMERA</span></button>
+  <button data-act="forest" id="qForest">Forest<span>360° WORLD</span></button>
+  <button data-act="ocean" id="qOcean">Ocean<span>360° WORLD</span></button>
+  <button data-act="space" id="qSpace">Space<span>360° WORLD</span></button>
+</div>
 
 <div id="hud">
   <div id="chip"><i id="dot"></i><span id="chipT">Starting…</span></div>
@@ -473,6 +510,7 @@ function setWorld(m){
   for(const [id,key] of [['bRoom','room'],['bForest','forest'],['bSpace','space'],['bOcean','ocean']]){
     const b=$('#'+id); if(b) b.classList.toggle('sel',m===key);
   }
+  for(const [id,key] of [['qRoom','room'],['qForest','forest'],['qSpace','space'],['qOcean','ocean']]){const b=$('#'+id);if(b)b.classList.toggle('sel',m===key);}
 }
 addEventListener('resize', () => { if(world === 'forest') drawForest(); else if(world === 'ocean') drawOcean(); });
 
@@ -706,6 +744,13 @@ let toastT;
 function toast(t){ const el = $('#toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => el.style.opacity = 0, 2200); }
 const acts = {
   menu: () => toggleMenu(), close: () => toggleMenu(false),
+  navHome: () => { document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('sel',b.dataset.act==='navHome')); toggleMenu(false); toast('Welcome to Anshu Project'); },
+  navWorld: () => { document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('sel',b.dataset.act==='navWorld')); toggleMenu(true); $('#menu').scrollTo({top:$('#menu').scrollHeight,behavior:'smooth'}); },
+  navYoutube: () => { document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('sel',b.dataset.act==='navYoutube')); front(vid); toast('YouTube screen opened'); },
+  navGames: () => { document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('sel',b.dataset.act==='navGames')); startGame(); },
+  navSettings: () => { document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('sel',b.dataset.act==='navSettings')); toggleMenu(true); },
+  vrToggle: () => { if(document.getElementById('vrMode').classList.contains('active')) exitVR(); else enterVR(); },
+
   ride: () => { if(rideActive){rideActive=false;rideSpeed=0;$('#rideBtn').textContent='🏍 Start Ride';toast('Ride stopped');}else startRide(); },
   rideCenter: () => { if(!ori){toast('Motion is not active');return;}rideBaseBeta=ori.beta;rideBaseGamma=ori.gamma;toast('Tilt controls recalibrated'); },
   play: () => ytCmd(ytState === 1 ? 'pauseVideo' : 'playVideo'),
