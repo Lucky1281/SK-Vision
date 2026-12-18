@@ -95,6 +95,9 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 #go{width:100%;min-height:58px;font-size:19px;background:var(--acc);color:#001018;border:0}
 #st{margin-top:14px;font-size:15px;color:#9fe9ff;min-height:22px}
 
+/* Keep the experience controls hidden until Start and permissions succeed */
+body:not(.started) #topNav,body:not(.started) #worldQuick,body:not(.started) #hud,body:not(.started) #vrLaunch{display:none!important}
+
 /* Anshu Project immersive navigation */
 #topNav{position:fixed;z-index:20;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
 #brandMark,#mainNav,#vrStatus{pointer-events:auto;background:rgba(3,10,20,.78);border:1px solid rgba(104,208,255,.35);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 8px 28px #0008}
@@ -1223,6 +1226,7 @@ $('#go').addEventListener('click', async () => {
   }
   st('Loading hand tracking (about 8 MB)…');
   try { await loadHands(st); } catch { toast('Hand tracking failed to load. Finger taps still work'); }
+  document.body.classList.add('started');
   $('#start').remove();
   loadYT('aqz-KE-bpKQ');
   layout(); requestAnimationFrame(loop);
