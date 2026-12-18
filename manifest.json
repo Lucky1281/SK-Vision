@@ -1,7 +1,7 @@
 {
-  "name": "SK Vision",
-  "short_name": "SK Vision",
-  "description": "SK Vision Smart Dashboard",
+  "name": "Anshu Project",
+  "short_name": "Anshu",
+  "description": "Anshu Project Smart Dashboard",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
