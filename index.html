@@ -96,7 +96,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 #st{margin-top:14px;font-size:15px;color:#9fe9ff;min-height:22px}
 
 /* Keep the experience controls hidden until Start and permissions succeed */
-body:not(.started) #topNav,body:not(.started) #worldQuick,body:not(.started) #hud,body:not(.started) #vrLaunch{display:none!important}
+body:not(.started) #topNav,body:not(.started) #worldQuick,body:not(.started) #hud,body:not(.started) #vrLaunch{display:none}
 
 /* Anshu Project immersive navigation */
 #topNav{position:fixed;z-index:20;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
@@ -1353,7 +1353,7 @@ $('#go').addEventListener('click', async () => {
     if (cam.videoWidth > 0 && cam.videoHeight > 0) cam.style.opacity = '1';
     else throw new Error('Camera frame not ready');
   } catch {
-    st('Camera blocked. Open this link in Safari and allow camera access.'); $('#go').disabled = false; return;
+    st('Camera unavailable. Allow camera access in your browser site settings, then try again.'); $('#go').disabled = false; return;
   }
   st('Preparing your VR space…');
   try { await loadHands(st); } catch { toast('Hand tracking could not load. Touch controls are still available'); }
