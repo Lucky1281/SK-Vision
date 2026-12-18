@@ -125,7 +125,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 <canvas id="hands"></canvas>
 
 <div id="topNav">
-  <div id="brandMark"><b>✦ Anshu Project</b><small>Explore · Experience · Enjoy</small></div>
+  <div id="brandMark"><b>🥽 VR Anshu Project</b><small>360° · Explore · Experience</small></div>
   <nav id="mainNav" aria-label="Main navigation">
     <button data-act="navHome" class="sel">⌂ Home</button>
     <button data-act="navWorld">◎ World</button>
@@ -500,19 +500,59 @@ function drawOcean(){
   }
   ex.fillStyle='rgba(1,18,28,.65)';ex.fillRect(0,H*.88,W,H*.12);
 }
+/* Real equirectangular 360-degree panoramas. Images load as the inside of a sphere
+   through Three.js' equirectangular background mapping; device orientation turns the view. */
+const panoramaURLs = {
+  forest: 'https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/forest_slope.jpg',
+  ocean: 'https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/blue_lagoon.jpg',
+  space: 'https://www.spacespheremaps.com/wp-content/uploads/multi_nebulae_1.png'
+};
+let panoTexture = null, panoToken = 0;
+const panoLoader = new THREE.TextureLoader();
+panoLoader.setCrossOrigin('anonymous');
+function loadPanorama(mode){
+  const token = ++panoToken;
+  const url = panoramaURLs[mode];
+  if(!url){ if(panoTexture){panoTexture.dispose();panoTexture=null;} glScene.background=null; return; }
+  toast('Loading real 360° ' + mode + ' panorama…');
+  panoLoader.load(url, texture => {
+    if(token !== panoToken || world !== mode){texture.dispose();return;}
+    texture.mapping = THREE.EquirectangularReflectionMapping;
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = Math.min(4, gl.capabilities.getMaxAnisotropy());
+    if(panoTexture) panoTexture.dispose();
+    panoTexture = texture;
+    glScene.background = texture;
+    env.style.display = 'none';
+    toast('360° ' + mode + ' world ready — turn your phone to look around');
+  }, undefined, () => {
+    if(token !== panoToken || world !== mode) return;
+    glScene.background = null;
+    env.style.display = 'block';
+    if(mode === 'forest') drawForest();
+    else if(mode === 'ocean') drawOcean();
+    else drawEnv();
+    toast('360° image could not load. Check internet and try again.');
+  });
+}
 function setWorld(m){
   world = m;
   cam.style.opacity = m === 'room' ? 1 : 0;
-  env.style.display = m === 'room' ? 'none' : 'block';
-  if(m === 'forest') drawForest();
-  if(m === 'ocean') drawOcean();
-  if(m === 'space') drawEnv();
+  if(m === 'room'){
+    panoToken++;
+    if(panoTexture){panoTexture.dispose();panoTexture=null;}
+    glScene.background = null;
+    env.style.display = 'none';
+  } else {
+    env.style.display = 'none';
+    loadPanorama(m);
+  }
   for(const [id,key] of [['bRoom','room'],['bForest','forest'],['bSpace','space'],['bOcean','ocean']]){
     const b=$('#'+id); if(b) b.classList.toggle('sel',m===key);
   }
   for(const [id,key] of [['qRoom','room'],['qForest','forest'],['qSpace','space'],['qOcean','ocean']]){const b=$('#'+id);if(b)b.classList.toggle('sel',m===key);}
 }
-addEventListener('resize', () => { if(world === 'forest') drawForest(); else if(world === 'ocean') drawOcean(); });
+addEventListener('resize', () => { if(world !== 'room' && !panoTexture){ if(world === 'forest') drawForest(); else if(world === 'ocean') drawOcean(); else drawEnv(); } });
 
 /* ---------- 3D objects ---------- */
 const objects = [];
@@ -1149,7 +1189,7 @@ function loop(now){
   const tips = handle(dt);
   if (touchTip) tips.push(touchTip);
   updGame(dt, tips); updateRide(dt); animObjects(dt, now / 1000);
-  if (world === 'space') drawEnv();
+  if (world === 'space' && !panoTexture) drawEnv();
   drawFx(dt);
   gl.render(glScene, camera); if (!flatO) css.render(scene, camera);
   if (now - fpsT > 1000){
@@ -1306,7 +1346,7 @@ document.addEventListener('keydown', e => {
 <!-- SK VISION VR MODE -->
 <div id="vrMode" class="vr-mode">
   <div class="vr-header">
-    <strong>SK VISION · STEREO VIEW</strong>
+    <strong>VR ANSHU PROJECT · STEREO VIEW</strong>
     <button type="button" onclick="exitVR()">✕ EXIT VR</button>
   </div>
   <div class="vr-eyes">
@@ -1318,7 +1358,7 @@ document.addEventListener('keydown', e => {
     <button type="button" onclick="exitVR()">NORMAL MODE</button>
   </div>
 </div>
-<button id="vrLaunch" type="button" onclick="enterVR()">🥽 ENTER VR MODE</button>
+<button id="vrLaunch" type="button" onclick="enterVR()">🥽 ENTER VR ANSHU</button>
 <style>
 #vrLaunch{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:100000;background:#00e5ff;color:#001018;padding:14px 22px;border:0;border-radius:12px;font-weight:800}
 .vr-mode{display:none;position:fixed;inset:0;z-index:99999;background:#020713;color:#fff;font-family:Arial,sans-serif}
