@@ -1035,6 +1035,7 @@ $('#go').addEventListener('click', async () => {
 /* SK VISION VR — live dual-eye mirror */
 let vrSyncTimer = 0;
 let vrClones = [];
+let vrSyncJobs = [];
 
 function vrSourceNodes() {
   return Array.from(document.body.children).filter(el =>
@@ -1042,85 +1043,74 @@ function vrSourceNodes() {
     !['SCRIPT','STYLE'].includes(el.tagName)
   );
 }
-function vrCopyNodeState(source, clone) {
-  if (!source || !clone) return;
-  clone.style.cssText = source.style.cssText;
-  if (source.hidden) clone.hidden = true; else clone.hidden = false;
-  if (source.tagName === 'CANVAS') {
-    try {
-      const ctx = clone.getContext('2d');
-      if (ctx && source.width && source.height) {
+function vrSyncEye(job) {
+  if (!job || !job.eye.isConnected) return;
+  for (const [source, clone] of job.pairs) {
+    if (source.style.cssText !== clone.style.cssText) clone.style.cssText = source.style.cssText;
+    if (source.hidden !== clone.hidden) clone.hidden = source.hidden;
+    if (source.tagName === 'CANVAS' && source.width && source.height) {
+      try {
         if (clone.width !== source.width) clone.width = source.width;
         if (clone.height !== source.height) clone.height = source.height;
-        ctx.clearRect(0, 0, clone.width, clone.height);
-        ctx.drawImage(source, 0, 0);
-      }
-    } catch (_) {}
-  } else if (source.tagName === 'VIDEO') {
-    try {
-      if (source.srcObject && clone.srcObject !== source.srcObject) {
-        clone.srcObject = source.srcObject;
-        clone.play().catch(() => {});
-      }
-      if (source.src && clone.src !== source.src) clone.src = source.src;
-    } catch (_) {}
-  } else if (source.tagName === 'IFRAME') {
-    if (source.src && clone.src !== source.src) clone.src = source.src;
-  } else if (source.tagName === 'INPUT' || source.tagName === 'TEXTAREA') {
-    if (clone.value !== source.value) clone.value = source.value;
-    clone.checked = source.checked;
-  } else if (source.tagName === 'SELECT') {
-    clone.selectedIndex = source.selectedIndex;
+        const ctx = clone.getContext('2d');
+        if (ctx) ctx.drawImage(source, 0, 0);
+      } catch (_) {}
+    } else if (source.tagName === 'VIDEO') {
+      try {
+        if (source.srcObject && clone.srcObject !== source.srcObject) {
+          clone.srcObject = source.srcObject;
+          clone.play().catch(() => {});
+        }
+      } catch (_) {}
+    } else if (source.tagName === 'INPUT' || source.tagName === 'TEXTAREA') {
+      if (clone.value !== source.value) clone.value = source.value;
+      if (clone.checked !== source.checked) clone.checked = source.checked;
+    } else if (source.tagName === 'SELECT' && clone.selectedIndex !== source.selectedIndex) {
+      clone.selectedIndex = source.selectedIndex;
+    }
   }
-}
-function vrSyncEye(eye) {
-  const sourceNodes = vrSourceNodes();
-  const wrapper = eye.querySelector('.vr-root');
-  if (!wrapper) return;
-  sourceNodes.forEach((source, i) => {
-    const clone = wrapper.children[i];
-    if (!clone) return;
-    const srcAll = [source, ...source.querySelectorAll('*')];
-    const cloneAll = [clone, ...clone.querySelectorAll('*')];
-    const n = Math.min(srcAll.length, cloneAll.length);
-    for (let j = 0; j < n; j++) vrCopyNodeState(srcAll[j], cloneAll[j]);
-  });
 }
 function vrBuildEye(id) {
   const eye = document.getElementById(id);
   eye.innerHTML = '';
   const wrapper = document.createElement('div');
   wrapper.className = 'vr-root';
+  const pairs = [];
   vrSourceNodes().forEach(source => {
     const clone = source.cloneNode(true);
     wrapper.appendChild(clone);
+    const srcAll = [source, ...source.querySelectorAll('*')];
+    const cloneAll = [clone, ...clone.querySelectorAll('*')];
+    for (let i = 0; i < Math.min(srcAll.length, cloneAll.length); i++) {
+      pairs.push([srcAll[i], cloneAll[i]]);
+    }
   });
   eye.appendChild(wrapper);
   wrapper.addEventListener('input', e => {
-    const all = vrSourceNodes();
-    const source = all.find(el => el.id && el.id === e.target.id);
+    const source = pairs.find(([src]) => src.id && src.id === e.target.id)?.[0];
     if (source && ('value' in source)) source.value = e.target.value;
   });
   wrapper.addEventListener('change', e => {
-    const source = vrSourceNodes().flatMap(el => [el, ...el.querySelectorAll('*')])
-      .find(el => el.id && el.id === e.target.id);
+    const source = pairs.find(([src]) => src.id && src.id === e.target.id)?.[0];
     if (source && ('value' in source)) source.value = e.target.value;
   });
   vrClones.push(eye);
+  vrSyncJobs.push({eye, pairs});
 }
 function enterVR() {
   const vr = document.getElementById('vrMode');
   if (!vr || vr.classList.contains('active')) return;
   vrClones = [];
+  vrSyncJobs = [];
   vrBuildEye('vrLeft');
   vrBuildEye('vrRight');
   vr.classList.add('active');
   document.getElementById('vrLaunch').style.display = 'none';
   vrSyncTimer = window.setInterval(() => {
     if (!document.getElementById('vrMode').classList.contains('active')) return;
-    vrClones.forEach(vrSyncEye);
-  }, 140);
-  vrClones.forEach(vrSyncEye);
+    vrSyncJobs.forEach(vrSyncEye);
+  }, 80);
+  vrSyncJobs.forEach(vrSyncEye);
 }
 function exitVR() {
   const vr = document.getElementById('vrMode');
@@ -1132,6 +1122,7 @@ function exitVR() {
     if (el) el.replaceChildren();
   });
   vrClones = [];
+  vrSyncJobs = [];
   const launch = document.getElementById('vrLaunch');
   if (launch) launch.style.display = 'block';
   if (document.fullscreenElement && document.exitFullscreen) {
