@@ -148,6 +148,9 @@ body:not(.started) #topNav,body:not(.started) #worldQuick,body:not(.started) #hu
 #start .start-foot{margin-top:14px;text-align:center;color:#66879e;font-size:9px;letter-spacing:2px}
 @media(max-height:700px){#start .card{padding:18px 20px}#start .welcome-tag{margin-bottom:12px}#start h1{font-size:34px}#start p.intro{font-size:13px;margin-bottom:12px}#start .start-features{gap:7px;margin-bottom:12px}#start .start-features>div{padding:9px}#start .setup-note{padding:9px 12px;margin-bottom:12px}}
 @media(max-width:380px){#start .start-features{grid-template-columns:1fr 1fr}#start .start-features b{font-size:12px}}
+
+#start .welcome-kicker{color:#a9c8dc;font-size:11px;font-weight:800;letter-spacing:3px;margin:0 0 4px}
+#start .device-chip{display:inline-flex;align-items:center;margin:-7px 0 17px;padding:7px 11px;border:1px solid rgba(125,205,245,.2);border-radius:999px;background:rgba(120,190,230,.07);color:#a9d9ee;font-size:11px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -223,15 +226,17 @@ body:not(.started) #topNav,body:not(.started) #worldQuick,body:not(.started) #hu
 <div id="start">
   <div class="card">
     <div class="welcome-tag">🥽 YOUR PERSONAL VR SPACE</div>
-    <h1>VR Anshu <span>Project</span></h1>
-    <p class="intro">Step into your own interactive world. Explore 360° environments, use floating screens, control experiences with your hands and enjoy games — right from your phone.</p>
+    <div class="welcome-kicker">WELCOME TO</div>
+    <h1>Anshu <span>Project</span></h1>
+    <p class="intro">Turn your phone into a mini mixed-reality experience. Camera passthrough, hand tracking, floating screens, 3D objects and games — all together in your own interactive VR space. Explore 360° worlds, control experiences with your hands and enjoy a new way to interact.</p>
+    <div class="device-chip" id="deviceInfo">📱 Checking your device…</div>
     <div class="start-features">
       <div><b>🌍 Explore Worlds</b><small>Discover Room, Forest, Ocean and Space.</small></div>
       <div><b>✋ Hand Interaction</b><small>Use hand tracking and touch controls.</small></div>
       <div><b>🪟 Floating Screens</b><small>Open YouTube, browser and other experiences.</small></div>
       <div><b>🎮 Play & Create</b><small>Try games, 3D objects and creative tools.</small></div>
     </div>
-    <div class="setup-note"><b>Before you begin</b><span>Allow camera and motion permissions when asked. Hold your phone steadily and keep your free hand visible to the back camera. Bright, even lighting helps tracking work better.</span></div>
+    <div class="setup-note"><b>🔐 First-time permissions</b><span>On your first start, your browser may ask for Camera and Motion access. Choose Allow to enable camera passthrough and movement controls. Your browser normally remembers this choice, so it should not ask again unless you reset or revoke permission. Hold your phone steadily and keep your free hand visible to the back camera; bright, even lighting helps tracking.</span></div>
     <button id="go"><span>ENTER YOUR VR WORLD</span><b>➜</b></button>
     <div id="st"></div>
     <div class="start-foot">MADE TO EXPLORE · BUILT FOR MOBILE</div>
@@ -1254,6 +1259,18 @@ addEventListener('pointerdown', e => { if (mode === 'game') touchTip = [e.client
 addEventListener('pointermove', e => { if (touchTip) touchTip = [e.clientX, e.clientY]; });
 addEventListener('pointerup', () => { touchTip = null; });
 
+/* Identify broad device type for the welcome screen (no exact model or personal data). */
+(function showDeviceType(){
+  const ua=navigator.userAgent||'';
+  const isIPad=/iPad/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  let label='💻 Computer / Laptop';
+  if(/Android/i.test(ua)) label='📱 Android phone / tablet';
+  else if(/iPhone|iPod/i.test(ua)) label='📱 Apple iPhone';
+  else if(isIPad) label='📱 Apple iPad';
+  else if(/Macintosh|Windows|Linux/i.test(ua)) label='💻 Computer / Laptop';
+  const el=document.getElementById('deviceInfo');
+  if(el) el.textContent='Detected device: '+label;
+})();
 /* ---------- start ---------- */
 $('#go').addEventListener('click', async () => {
   const stEl = $('#st'), st = t => stEl.textContent = t;
