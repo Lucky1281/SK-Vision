@@ -167,6 +167,7 @@ body:not(.started) #topNav,body:not(.started) #worldQuick,body:not(.started) #hu
     <div class="row"><button data-act="room" id="bRoom" class="sel">My room</button><button data-act="forest" id="bForest">Forest</button><button data-act="space" id="bSpace">Space</button><button data-act="ocean" id="bOcean">Ocean</button></div><h3>Motion bike ride</h3><div class="row"><button data-act="ride" id="rideBtn">🏍 Start Ride</button><button data-act="rideCenter">Recalibrate tilt</button></div><p id="rideHint" class="sub">Tilt phone forward to accelerate; tilt left/right to steer.</p>
     <h3>PS5 cast</h3>
     <div class="row"><input id="castCode" placeholder="4-digit code from Mac" inputmode="numeric" maxlength="4" autocomplete="off"><button data-act="castGo">Connect</button></div>
+    <h3>Voice Control</h3><div class="row"><button data-act="voice">🎙 Start Voice Control</button></div>
     <h3>Browser</h3>
     <div class="row"><input id="wurl" placeholder="Website or search" inputmode="url" autocomplete="off" autocapitalize="off"><button data-act="wOpenUrl">Open</button></div>
     <h3>Screens</h3>
@@ -785,8 +786,38 @@ function ringAt(x, y, k = .35){
 function toggleMenu(v){ menu.hidden = v === undefined ? !menu.hidden : !v; }
 let toastT;
 function toast(t){ const el = $('#toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => el.style.opacity = 0, 2200); }
+let voiceRec = null, voiceOn = false;
+function voiceToggle(button){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (voiceOn && voiceRec){ voiceRec.stop(); voiceOn = false; if(button) button.textContent = '🎙 Start Voice Control'; toast('Voice control off'); return; }
+  if (!SR){ toast('Voice control is not supported in this browser'); return; }
+  try {
+    voiceRec = new SR(); voiceRec.lang = 'hi-IN'; voiceRec.continuous = true; voiceRec.interimResults = false;
+    voiceRec.onresult = event => {
+      const phrase = event.results[event.results.length - 1][0].transcript.toLowerCase().trim();
+      toast('Heard: ' + phrase);
+      if (/vr (on|start)|वीआर चालू/.test(phrase)) enterVR();
+      else if (/vr off|exit vr|वीआर बंद|बाहर/.test(phrase)) exitVR();
+      else if (/home|होम/.test(phrase)) acts.navHome();
+      else if (/youtube|यूट्यूब/.test(phrase)) acts.navYoutube();
+      else if (/game|गेम/.test(phrase)) acts.navGames();
+      else if (/forest|जंगल/.test(phrase)) acts.forest();
+      else if (/ocean|समुद्र/.test(phrase)) acts.ocean();
+      else if (/space|अंतरिक्ष/.test(phrase)) acts.space();
+      else if (/room|कमरा/.test(phrase)) acts.room();
+      else if (/menu|मेन्यू/.test(phrase)) acts.menu();
+      else if (/close menu|मेन्यू बंद/.test(phrase)) acts.close();
+    };
+    voiceRec.onerror = () => { voiceOn = false; if(button) button.textContent = '🎙 Start Voice Control'; };
+    voiceRec.onend = () => { if(voiceOn){ try { voiceRec.start(); } catch {} } };
+    voiceRec.start(); voiceOn = true;
+    if(button) button.textContent = '⏹ Stop Voice Control';
+    toast('Voice control on: say Home, YouTube, Games, Forest, Ocean, Space or VR on');
+  } catch { voiceOn = false; toast('Could not start voice control. Check microphone permission'); }
+}
 const acts = {
   menu: () => toggleMenu(), close: () => toggleMenu(false),
+  voice: e => voiceToggle(e),
   navHome: () => { document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('sel',b.dataset.act==='navHome')); toggleMenu(false); toast('Welcome to Anshu Project'); },
   navWorld: () => { document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('sel',b.dataset.act==='navWorld')); toggleMenu(true); $('#menu').scrollTo({top:$('#menu').scrollHeight,behavior:'smooth'}); },
   navYoutube: () => { document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('sel',b.dataset.act==='navYoutube')); front(vid); toast('YouTube screen opened'); },
@@ -935,7 +966,7 @@ async function loadHands(st){
 }
 let handsPaused = false;
 function track(now){
-  if (handsPaused || !hl || cam.readyState < 2 || cam.currentTime === lastT || now - lastHandDetect < 65) return;
+  if (handsPaused || !hl || cam.readyState < 2 || cam.currentTime === lastT || now - lastHandDetect < 100) return;
   lastHandDetect = now;
   lastT = cam.currentTime;
   try { res = hl.detectForVideo(cam, now); frames++; } catch {}
@@ -1335,7 +1366,7 @@ function enterVR() {
   vrSyncTimer = window.setInterval(() => {
     if (!document.getElementById('vrMode').classList.contains('active')) return;
     vrSyncJobs.forEach(vrSyncEye);
-  }, 80);
+  }, 160);
   vrSyncJobs.forEach(vrSyncEye);
 }
 function exitVR() {
