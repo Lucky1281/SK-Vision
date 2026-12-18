@@ -114,7 +114,14 @@ body:not(.started) #topNav,body:not(.started) #worldQuick,body:not(.started) #hu
 #worldQuick button{min-height:72px;border-radius:14px;padding:5px;background:rgba(2,12,24,.76);border:1px solid #4cbde7;font-size:12px;text-align:left;white-space:normal}
 #worldQuick button.sel{border:2px solid #00dfff;box-shadow:0 0 15px #00cfff88}
 #worldQuick span{display:block;color:#a9dff5;font-size:10px}
-@media(max-width:650px){#brandMark{display:none}#mainNav{flex:1;justify-content:space-around}#mainNav button{padding:0 7px;font-size:11px}#vrStatus{padding:8px;font-size:10px}#worldQuick{top:82px;width:86px}#worldQuick button{min-height:60px;font-size:11px}}
+/* Simplified home: keep only the brand, VR switch and one feature drawer */
+#mainNav,#worldQuick,#shotBtn,#sndBtn{display:none!important}
+#topNav{justify-content:space-between}
+#brandMark{display:block!important}
+#vrStatus{margin-left:auto}
+#menuBtn{min-width:154px;font-size:15px}
+#menu{max-width:560px}
+@media(max-width:650px){#brandMark{display:block}#brandMark b{font-size:14px}#brandMark small{font-size:9px}#vrStatus{padding:7px 9px;font-size:10px}#vrStatus button{min-height:32px;font-size:10px}#menuBtn{min-width:148px;font-size:14px}}
 
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -161,6 +168,8 @@ body:not(.started) #topNav,body:not(.started) #worldQuick,body:not(.started) #hu
   <div id="toast"></div>
   <div id="ring" hidden></div>
   <div id="menu" hidden>
+    <h3>Quick Access</h3>
+    <div class="row"><button data-act="navHome">⌂ Home</button><button data-act="navYoutube">▷ YouTube</button><button data-act="navGames">♧ Games</button><button data-act="snap">📸 Photo</button><button data-act="sound">🔊 Sound</button></div>
     <h3>Play</h3>
     <div class="row"><button data-act="draw">Air draw</button><button data-act="game">Pop game</button><button data-act="obj">Add 3D object</button></div>
     <h3>World</h3>
@@ -179,7 +188,7 @@ body:not(.started) #topNav,body:not(.started) #worldQuick,body:not(.started) #hu
     <div class="row"><input id="url" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off"><button data-act="load">Play</button></div>
     <div class="row"><button data-act="close">Close menu</button></div>
   </div>
-  <button id="menuBtn" data-act="menu">Menu</button>
+  <button id="menuBtn" data-act="menu">☰ All Features</button>
   <button id="shotBtn" class="hudb" data-act="snap" style="left:14px">📸</button>
   <button id="sndBtn" class="hudb" data-act="sound" style="left:88px">🔊</button>
   <div id="shot" hidden><img id="shotImg" alt="Anshu Project snapshot"><p>Long-press the picture to save it to Photos</p>
