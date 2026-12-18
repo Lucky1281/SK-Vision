@@ -174,14 +174,14 @@ const $ = s => document.querySelector(s);
 const cam = $('#cam'), env = $('#env'), hc = $('#hands'), fxc = $('#fx');
 const hx = hc.getContext('2d'), ex = env.getContext('2d'), fx = fxc.getContext('2d');
 let W = innerWidth, H = innerHeight;
-const DPR = Math.min(devicePixelRatio || 1, 2);
+const DPR = Math.min(devicePixelRatio || 1, 1.25); // mobile performance cap
 const UP = new THREE.Vector3(0, 1, 0);
 
 /* ---------- renderers: CSS3D for screens, WebGL for 3D objects ---------- */
 const camera = new THREE.PerspectiveCamera(66, W / H, 1, 20000);
 const scene = new THREE.Scene(), glScene = new THREE.Scene();
 const css = new CSS3DRenderer(); $('#world').appendChild(css.domElement);
-const gl = new THREE.WebGLRenderer({canvas: $('#gl'), alpha: true, antialias: true});
+const gl = new THREE.WebGLRenderer({canvas: $('#gl'), alpha: true, antialias: false, powerPreference: 'low-power'});
 gl.setPixelRatio(DPR); gl.setClearColor(0x000000, 0);
 glScene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.6));
 const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(800, 1600, 900); glScene.add(sun);
@@ -1021,8 +1021,10 @@ function snapshot(){
 }
 
 /* ---------- main loop ---------- */
-let prev = performance.now();
+let prev = performance.now(), lastFrameAt = 0;
 function loop(now){
+  if (now - lastFrameAt < 33) { requestAnimationFrame(loop); return; }
+  lastFrameAt = now;
   const dt = Math.min(.1, (now - prev) / 1000); prev = now;
   updCam(); track(now);
   const tips = handle(dt);
@@ -1159,7 +1161,7 @@ function enterVR() {
   vrSyncTimer = window.setInterval(() => {
     if (!document.getElementById('vrMode').classList.contains('active')) return;
     vrClones.forEach(vrSyncEye);
-  }, 50);
+  }, 140);
   vrClones.forEach(vrSyncEye);
 }
 function exitVR() {
