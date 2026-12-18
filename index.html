@@ -1104,6 +1104,8 @@ function vrCopyNodeState(source, clone) {
       }
       if (source.src && clone.src !== source.src) clone.src = source.src;
     } catch (_) {}
+  } else if (source.tagName === 'IFRAME') {
+    if (source.src && clone.src !== source.src) clone.src = source.src;
   } else if (source.tagName === 'INPUT' || source.tagName === 'TEXTAREA') {
     if (clone.value !== source.value) clone.value = source.value;
     clone.checked = source.checked;
@@ -1215,7 +1217,7 @@ document.addEventListener('keydown', e => {
 .vr-eye{position:relative;flex:1;min-width:0;overflow:hidden;border:1px solid #00dfff;border-radius:8px;background:#000}
 .vr-label{position:absolute;z-index:100002;top:3px;left:50%;transform:translateX(-50%);font:9px Arial;color:#9fefff;background:#001a2a;padding:2px 5px;border-radius:5px;pointer-events:none}
 .vr-dashboard{position:absolute;inset:0;overflow:hidden}
-.vr-root{position:absolute;left:0;top:0;width:100vw;height:100dvh;overflow:hidden;transform-origin:top left;transform:scale(var(--vr-scale,.5));background:#000}
+.vr-root{position:absolute;left:0;top:0;width:100vw;height:100dvh;overflow:hidden;transform-origin:top left;transform:scaleX(.5) scaleY(1);background:#000}
 .vr-root>*{box-sizing:border-box}
 .vr-controls{height:42px;flex:0 0 42px;display:flex;justify-content:center;align-items:center;gap:10px;padding:4px}
 @media(orientation:landscape){.vr-header,.vr-controls{height:34px;flex-basis:34px}}
