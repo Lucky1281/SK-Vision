@@ -167,6 +167,7 @@ body:not(.started) #topNav,body:not(.started) #worldQuick,body:not(.started) #hu
     <div class="row"><button data-act="room" id="bRoom" class="sel">My room</button><button data-act="forest" id="bForest">Forest</button><button data-act="space" id="bSpace">Space</button><button data-act="ocean" id="bOcean">Ocean</button></div><h3>Motion bike ride</h3><div class="row"><button data-act="ride" id="rideBtn">🏍 Start Ride</button><button data-act="rideCenter">Recalibrate tilt</button></div><p id="rideHint" class="sub">Tilt phone forward to accelerate; tilt left/right to steer.</p>
     <h3>PS5 cast</h3>
     <div class="row"><input id="castCode" placeholder="4-digit code from Mac" inputmode="numeric" maxlength="4" autocomplete="off"><button data-act="castGo">Connect</button></div>
+    <h3>Headset Quick Controls</h3><div class="row"><button data-act="handsToggle" id="handsToggle">✋ Hand Tracking: On</button><button data-act="ecoToggle" id="ecoToggle">⚡ Performance: Normal</button><button data-act="recenter">◎ Recenter View</button></div>
     <h3>Voice Control</h3><div class="row"><button data-act="voice">🎙 Start Voice Control</button></div>
     <h3>Browser</h3>
     <div class="row"><input id="wurl" placeholder="Website or search" inputmode="url" autocomplete="off" autocapitalize="off"><button data-act="wOpenUrl">Open</button></div>
@@ -818,6 +819,8 @@ function voiceToggle(button){
 const acts = {
   menu: () => toggleMenu(), close: () => toggleMenu(false),
   voice: e => voiceToggle(e),
+  handsToggle: e => { handsPaused = !handsPaused; if(handsPaused) res = null; e.textContent = handsPaused ? '✋ Hand Tracking: Off' : '✋ Hand Tracking: On'; toast(handsPaused ? 'Hand tracking paused; touch controls remain active' : 'Hand tracking resumed'); },
+  ecoToggle: e => { ecoMode = !ecoMode; e.textContent = ecoMode ? '⚡ Performance: Saver' : '⚡ Performance: Normal'; toast(ecoMode ? 'Low-load mode on: hand detection reduced to save CPU' : 'Normal tracking speed restored'); },
   navHome: () => { document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('sel',b.dataset.act==='navHome')); toggleMenu(false); toast('Welcome to Anshu Project'); },
   navWorld: () => { document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('sel',b.dataset.act==='navWorld')); toggleMenu(true); $('#menu').scrollTo({top:$('#menu').scrollHeight,behavior:'smooth'}); },
   navYoutube: () => { document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('sel',b.dataset.act==='navYoutube')); front(vid); toast('YouTube screen opened'); },
@@ -964,9 +967,9 @@ async function loadHands(st){
   try { hl = await HandLandmarker.createFromOptions(files, opts('GPU')); }
   catch { st('GPU busy, using CPU…'); hl = await HandLandmarker.createFromOptions(files, opts('CPU')); }
 }
-let handsPaused = false;
+let handsPaused = false, ecoMode = false;
 function track(now){
-  if (handsPaused || !hl || cam.readyState < 2 || cam.currentTime === lastT || now - lastHandDetect < 100) return;
+  if (handsPaused || !hl || cam.readyState < 2 || cam.currentTime === lastT || now - lastHandDetect < (ecoMode ? 150 : 100)) return;
   lastHandDetect = now;
   lastT = cam.currentTime;
   try { res = hl.detectForVideo(cam, now); frames++; } catch {}
@@ -1333,13 +1336,14 @@ function vrBuildEye(id) {
     }
   });
   eye.appendChild(wrapper);
-  /* Forward taps on the cloned Menu, Photo and Sound buttons to the real app controls. */
+  /* Forward every cloned app action to its real source control so the dual-eye UI remains interactive. */
   wrapper.addEventListener('click', e => {
     const cloneButton = e.target.closest('[data-act]');
     if (!cloneButton) return;
     const pair = pairs.find(([src, copy]) => copy === cloneButton);
-    if (pair && ['menu','snap','sound'].includes(pair[0].dataset.act)) {
-      e.preventDefault(); e.stopPropagation(); pair[0].click();
+    if (pair) {
+      e.preventDefault(); e.stopPropagation();
+      pair[0].click();
     }
   });
   wrapper.addEventListener('input', e => {
