@@ -124,7 +124,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
     <h3>Play</h3>
     <div class="row"><button data-act="draw">Air draw</button><button data-act="game">Pop game</button><button data-act="obj">Add 3D object</button><button data-act="stHere">Stocks</button></div>
     <h3>World</h3>
-    <div class="row"><button data-act="room" id="bRoom" class="sel">My room</button><button data-act="forest" id="bForest">Forest</button><button data-act="space" id="bSpace">Space</button><button data-act="ocean" id="bOcean">Ocean</button></div>
+    <div class="row"><button data-act="room" id="bRoom" class="sel">My room</button><button data-act="forest" id="bForest">Forest</button><button data-act="space" id="bSpace">Space</button><button data-act="ocean" id="bOcean">Ocean</button></div><h3>Motion bike ride</h3><div class="row"><button data-act="ride" id="rideBtn">🏍 Start Ride</button><button data-act="rideCenter">Recalibrate tilt</button></div><p id="rideHint" class="sub">Tilt phone forward to accelerate; tilt left/right to steer.</p>
     <h3>PS5 cast</h3>
     <div class="row"><input id="castCode" placeholder="4-digit code from Mac" inputmode="numeric" maxlength="4" autocomplete="off"><button data-act="castGo">Connect</button></div>
     <h3>Browser</h3>
@@ -189,6 +189,8 @@ const focal = () => (H / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
 
 /* ---------- phone motion -> camera direction ---------- */
 let ori = null, motionOK = false;
+let rideActive = false, rideBaseBeta = null, rideBaseGamma = null, rideSpeed = 0, rideSteer = 0;
+let bike = null, bikeWheels = [], rideMarkers = [];
 const qT = new THREE.Quaternion(), qz = new THREE.Quaternion(), E = new THREE.Euler();
 const q1 = new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2), Z = new THREE.Vector3(0, 0, 1);
 addEventListener('deviceorientation', e => { if (e.alpha != null) ori = e; });
@@ -477,6 +479,34 @@ addEventListener('resize', () => { if(world === 'forest') drawForest(); else if(
 /* ---------- 3D objects ---------- */
 const objects = [];
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({color, roughness: .35, metalness: .2, ...o});
+
+function buildBike(){
+  const root = new THREE.Group();
+  const dark=std(0x18212a,{metalness:.65,roughness:.32}), metal=std(0xb8c6d2,{metalness:.8,roughness:.22});
+  const red=std(0xd92742), rubber=std(0x080b10,{roughness:.95}), jacket=std(0x202b42), skin=std(0xb87955), helmet=std(0xffc928);
+  const tube=(a,b,r,mat)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),10),mat);m.position.copy(A.add(B).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());root.add(m);};
+  const wheel=(z)=>{const g=new THREE.Group();const tire=new THREE.Mesh(new THREE.TorusGeometry(48,10,10,28),rubber);tire.rotation.y=Math.PI/2;g.add(tire);const hub=new THREE.Mesh(new THREE.CylinderGeometry(12,12,12,16),metal);hub.rotation.z=Math.PI/2;g.add(hub);g.position.set(0,-42,z);root.add(g);bikeWheels.push(g);};
+  wheel(-125);wheel(120);
+  tube([0,-42,-125],[0,12,-25],7,red);tube([0,12,-25],[0,-42,120],7,red);tube([0,-42,-125],[0,-42,120],6,metal);
+  const tank=new THREE.Mesh(new THREE.SphereGeometry(37,18,14),red);tank.scale.set(.85,.62,1.35);tank.position.set(0,5,18);root.add(tank);
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(54,12,78),dark);seat.position.set(0,35,-42);root.add(seat);
+  tube([-65,65,85],[65,65,85],5,metal);
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(17,16,12),new THREE.MeshBasicMaterial({color:0xfff0b0}));lamp.position.set(0,0,112);root.add(lamp);
+  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(22,65,4,8),jacket);torso.position.set(0,105,-40);torso.rotation.x=-.35;root.add(torso);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(20,16,12),skin);head.position.set(0,157,-12);root.add(head);
+  const helm=new THREE.Mesh(new THREE.SphereGeometry(23,16,12),helmet);helm.scale.set(1,.82,1.05);helm.position.set(0,166,-12);root.add(helm);
+  tube([-17,125,-20],[-48,66,82],10,jacket);tube([17,125,-20],[48,66,82],10,jacket);
+  tube([-15,85,-50],[-24,30,75],12,jacket);tube([15,85,-50],[24,30,75],12,jacket);
+  root.scale.setScalar(.9);glScene.add(root);return root;
+}
+bike=buildBike();
+for(let i=0;i<18;i++){
+  const g=new THREE.Group();
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(8,13,90,6),std(0x493321));trunk.position.y=45;g.add(trunk);
+  const crown=new THREE.Mesh(new THREE.ConeGeometry(58,150,7),std(0x174b32,{roughness:.95}));crown.position.y=150;g.add(crown);
+  glScene.add(g);rideMarkers.push(g);
+}
+
 const MAKERS = [
   ['Planet', () => {
     const g = new THREE.Group();
@@ -524,6 +554,32 @@ function objAt(x, y){
   const h = ray.intersectObjects(objects, true)[0]; if (!h) return null;
   let o = h.object; while (o && !o.userData.isRoot) o = o.parent; return o;
 }
+
+function updateRide(dt){
+  if(!bike)return;
+  if(!rideActive){bike.visible=false;rideMarkers.forEach(m=>m.visible=false);return;}
+  bike.visible=true;
+  const beta=ori&&ori.beta!=null?ori.beta:rideBaseBeta, gamma=ori&&ori.gamma!=null?ori.gamma:rideBaseGamma;
+  const forward=beta==null||rideBaseBeta==null?0:THREE.MathUtils.clamp((beta-rideBaseBeta)/22,0,1);
+  const steer=gamma==null||rideBaseGamma==null?0:THREE.MathUtils.clamp((gamma-rideBaseGamma)/24,-1,1);
+  rideSpeed=THREE.MathUtils.damp(rideSpeed,forward,2.2,dt);rideSteer=THREE.MathUtils.damp(rideSteer,steer,4,dt);
+  bike.position.copy(camera.localToWorld(new THREE.Vector3(rideSteer*95,-205,-610)));
+  bike.quaternion.copy(camera.quaternion);bike.rotateZ(-rideSteer*.18);
+  bikeWheels.forEach(w=>w.rotation.x-=rideSpeed*dt*8);
+  for(let i=0;i<rideMarkers.length;i++){
+    const m=rideMarkers[i],side=i%2===0?-1:1,slot=Math.floor(i/2);
+    let z=-600-slot*390+(performance.now()*.001*rideSpeed*520)%390;
+    m.position.copy(camera.localToWorld(new THREE.Vector3(side*(520+(slot%3)*90),-310,z)));
+    m.quaternion.copy(camera.quaternion);m.visible=world==='forest';
+  }
+  const hint=$('#rideHint');if(hint)hint.textContent='Speed: '+Math.round(rideSpeed*100)+'% · Tilt forward to accelerate · Tilt sideways to steer';
+}
+function startRide(){
+  if(!motionOK||!ori){toast('Motion permission needed. Reload and allow motion access first.');return;}
+  rideBaseBeta=ori.beta;rideBaseGamma=ori.gamma;rideSpeed=0;rideSteer=0;rideActive=true;
+  $('#rideBtn').textContent='■ Stop Ride';toast('Ride started. Tilt forward to move, tilt left/right to steer.');
+}
+
 function animObjects(dt, t){
   for (const o of objects){
     if (o.userData.spin) o.rotation.y += dt * .5;
@@ -650,6 +706,8 @@ let toastT;
 function toast(t){ const el = $('#toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => el.style.opacity = 0, 2200); }
 const acts = {
   menu: () => toggleMenu(), close: () => toggleMenu(false),
+  ride: () => { if(rideActive){rideActive=false;rideSpeed=0;$('#rideBtn').textContent='🏍 Start Ride';toast('Ride stopped');}else startRide(); },
+  rideCenter: () => { if(!ori){toast('Motion is not active');return;}rideBaseBeta=ori.beta;rideBaseGamma=ori.gamma;toast('Tilt controls recalibrated'); },
   play: () => ytCmd(ytState === 1 ? 'pauseVideo' : 'playVideo'),
   back: () => ytCmd('seekTo', [Math.max(0, ytTime - 10), true]),
   fwd: () => ytCmd('seekTo', [ytTime + 10, true]),
@@ -1045,7 +1103,7 @@ function loop(now){
   updCam(); track(now);
   const tips = handle(dt);
   if (touchTip) tips.push(touchTip);
-  updGame(dt, tips); animObjects(dt, now / 1000);
+  updGame(dt, tips); updateRide(dt); animObjects(dt, now / 1000);
   if (world === 'space') drawEnv();
   drawFx(dt);
   gl.render(glScene, camera); if (!flatO) css.render(scene, camera);
