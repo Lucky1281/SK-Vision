@@ -1,0 +1,10 @@
+{
+  "appId": "com.skvision.app",
+  "appName": "SK Vision",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  }
+}
