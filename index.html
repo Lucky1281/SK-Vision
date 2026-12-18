@@ -124,7 +124,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
     <h3>Play</h3>
     <div class="row"><button data-act="draw">Air draw</button><button data-act="game">Pop game</button><button data-act="obj">Add 3D object</button><button data-act="stHere">Stocks</button></div>
     <h3>World</h3>
-    <div class="row"><button data-act="room" id="bRoom" class="sel">My room</button><button data-act="space" id="bSpace">Space</button></div>
+    <div class="row"><button data-act="room" id="bRoom" class="sel">My room</button><button data-act="forest" id="bForest">Forest</button><button data-act="space" id="bSpace">Space</button><button data-act="ocean" id="bOcean">Ocean</button></div>
     <h3>PS5 cast</h3>
     <div class="row"><input id="castCode" placeholder="4-digit code from Mac" inputmode="numeric" maxlength="4" autocomplete="off"><button data-act="castGo">Connect</button></div>
     <h3>Browser</h3>
@@ -411,9 +411,66 @@ function drawEnv(){
   }
   ex.globalAlpha = 1;
 }
+function drawForest(){
+  const sky = ex.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#102c35'); sky.addColorStop(.48, '#55766a'); sky.addColorStop(1, '#182b25');
+  ex.fillStyle = sky; ex.fillRect(0, 0, W, H);
+  const glow = ex.createRadialGradient(W*.52,H*.43,2,W*.52,H*.43,Math.max(W,H)*.62);
+  glow.addColorStop(0,'rgba(255,232,177,.42)'); glow.addColorStop(1,'rgba(255,232,177,0)');
+  ex.fillStyle=glow; ex.fillRect(0,0,W,H);
+  // distant misty tree line
+  for(let layer=0;layer<3;layer++){
+    const base=H*(.55+layer*.12), step=Math.max(20,Math.floor(W/(18+layer*9)));
+    for(let x=-step;x<W+step;x+=step){
+      const h=H*(.24+((x*17+layer*31)%53+53)%53/180);
+      ex.fillStyle=['#34564b','#203e34','#142c25'][layer];
+      ex.beginPath(); ex.moveTo(x,base); ex.lineTo(x+step*.48,base-h); ex.lineTo(x+step,base); ex.closePath(); ex.fill();
+      ex.fillRect(x+step*.43,base-h*.25,step*.12,h*.25);
+    }
+  }
+  // foreground trunks, canopy and fern-like ground
+  for(let i=0;i<12;i++){
+    const x=(i/11)*W + Math.sin(i*7)*W*.025, w=W*(.018+(i%3)*.009), h=H*(.52+(i%4)*.11);
+    const g=ex.createLinearGradient(x-w,0,x+w,0); g.addColorStop(0,'#101d19');g.addColorStop(.5,'#34483a');g.addColorStop(1,'#0b1714');
+    ex.fillStyle=g; ex.fillRect(x-w/2,H-h,w,h);
+    ex.fillStyle='rgba(9,22,17,.78)';
+    for(let b=0;b<5;b++){ex.beginPath();ex.ellipse(x+(b-2)*w*2,H-h*.72-b*H*.025,w*(2.5+b*.25),H*.055,0,0,Math.PI*2);ex.fill();}
+  }
+  const fog=ex.createLinearGradient(0,H*.48,0,H);
+  fog.addColorStop(0,'rgba(205,226,194,0)');fog.addColorStop(.5,'rgba(192,218,193,.16)');fog.addColorStop(1,'rgba(5,20,14,.58)');
+  ex.fillStyle=fog;ex.fillRect(0,H*.4,W,H*.6);
+  for(let i=0;i<90;i++){
+    const x=((i*7919)%997)/997*W, y=H*(.72+((i*3571)%270)/1000), r=1+(i%4);
+    ex.fillStyle='rgba(177,210,157,.18)';ex.beginPath();ex.ellipse(x,y,r*3,r,0,0,Math.PI*2);ex.fill();
+  }
+}
+function drawOcean(){
+  const sky=ex.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#061a38');sky.addColorStop(.5,'#08718a');sky.addColorStop(1,'#02101d');
+  ex.fillStyle=sky;ex.fillRect(0,0,W,H);
+  const sun=ex.createRadialGradient(W*.5,H*.05,1,W*.5,H*.05,H*.9);
+  sun.addColorStop(0,'rgba(133,238,255,.55)');sun.addColorStop(1,'rgba(45,170,220,0)');
+  ex.fillStyle=sun;ex.fillRect(0,0,W,H);
+  for(let i=0;i<26;i++){
+    const x=(i*137%997)/997*W, y=(i*83%997)/997*H;
+    ex.strokeStyle='rgba(157,232,255,.12)';ex.lineWidth=1+(i%3);
+    ex.beginPath();ex.moveTo(x,y);ex.lineTo(x-20-i%30,y+H*(.22+(i%5)*.04));ex.stroke();
+  }
+  for(let i=0;i<55;i++){
+    const x=(i*191%997)/997*W,y=(i*317%997)/997*H;
+    ex.fillStyle='rgba(198,244,255,.38)';ex.beginPath();ex.arc(x,y,1+i%3,0,Math.PI*2);ex.fill();
+  }
+  ex.fillStyle='rgba(1,18,28,.65)';ex.fillRect(0,H*.88,W,H*.12);
+}
 function setWorld(m){
-  world = m; cam.style.opacity = m === 'room' ? 1 : 0; env.style.display = m === 'space' ? 'block' : 'none';
-  $('#bRoom').classList.toggle('sel', m === 'room'); $('#bSpace').classList.toggle('sel', m === 'space');
+  world = m;
+  cam.style.opacity = m === 'room' ? 1 : 0;
+  env.style.display = m === 'room' ? 'none' : 'block';
+  if(m === 'forest') drawForest();
+  if(m === 'ocean') drawOcean();
+  if(m === 'space') drawEnv();
+  for(const [id,key] of [['bRoom','room'],['bForest','forest'],['bSpace','space'],['bOcean','ocean']]){
+    const b=$('#'+id); if(b) b.classList.toggle('sel',m===key);
+  }
 }
 
 /* ---------- 3D objects ---------- */
@@ -597,7 +654,7 @@ const acts = {
   fwd: () => ytCmd('seekTo', [ytTime + 10, true]),
   mute: () => { ytCmd(muted ? 'unMute' : 'mute'); muted = !muted; syncBtns(); if (!muted) toast('Silent? Tap the Unmute button on the video itself once with your finger'); },
   closer: () => resizeP(vid, 0.82), farther: () => resizeP(vid, 1.22),
-  room: () => setWorld('room'), space: () => setWorld('space'),
+  room: () => setWorld('room'), forest: () => setWorld('forest'), space: () => setWorld('space'), ocean: () => setWorld('ocean'),
   wGo: e => { openWeb(e.dataset.u); },
   wOpenUrl: () => { const v = $('#wurl').value.trim(); if (!v) return toast('Type a website or a search'); openWeb(v); toggleMenu(false); },
   wBack: () => { if (webHist.length > 1){ webHist.pop(); openWeb(webHist[webHist.length - 1], false); } else toast('Nothing to go back to'); },
@@ -917,7 +974,7 @@ function restoreLayout(){
   for (const d of L.objs || []){ const g = addObject(d.k); g.position.copy(abs(d.p)); g.scale.setScalar(d.s || .7); g.rotation.set(d.r[0], d.r[1], 0); }
   $('#bKeep').textContent = 'Keep drawings: ' + (keepDraw ? 'On' : 'Off');
   if (keepDraw) for (const s of L.strokes || []){ if (s.on){ if (NAMED[s.on]) strokes.push({c: s.c, panel: NAMED[s.on], pts: s.pts.map(a => new THREE.Vector3().fromArray(a))}); } else strokes.push({c: s.c, pts: s.pts.map(abs)}); }
-  setWorld(L.world === 'space' ? 'space' : 'room');
+  setWorld(['room','forest','space','ocean'].includes(L.world) ? L.world : 'room');
   toast('Welcome back. Layout restored. Pinch Play, then tap 🔊 for sound');
   return true;
 }
