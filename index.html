@@ -1072,145 +1072,153 @@ $('#go').addEventListener('click', async () => {
 }
 </script>
 <script>
-// SK VISION VR ENGINE
+/* SK VISION VR — live dual-eye mirror */
+let vrSyncTimer = 0;
+let vrClones = [];
 
-function enterVR() {
-  const vr = document.getElementById("vrMode");
-
-  const dashboard = document.querySelector("body");
-
-  const left = document.getElementById("vrLeft");
-  const right = document.getElementById("vrRight");
-
-  // Show the same dashboard in two VR panels
-  const content = Array.from(dashboard.children)
-    .filter(el =>
-      el.id !== "vrMode" &&
-      el.id !== "vrLaunch"
-    )
-    .map(el => el.outerHTML)
-    .join("");
-
-  left.innerHTML = content;
-  right.innerHTML = content;
-
-  vr.classList.add("active");
-
-  document.getElementById("vrLaunch").style.display = "none";
+function vrSourceNodes() {
+  return Array.from(document.body.children).filter(el =>
+    !['vrMode','vrLaunch'].includes(el.id) &&
+    !['SCRIPT','STYLE'].includes(el.tagName)
+  );
 }
-
+function vrCopyNodeState(source, clone) {
+  if (!source || !clone) return;
+  clone.style.cssText = source.style.cssText;
+  if (source.hidden) clone.hidden = true; else clone.hidden = false;
+  if (source.tagName === 'CANVAS') {
+    try {
+      const ctx = clone.getContext('2d');
+      if (ctx && source.width && source.height) {
+        if (clone.width !== source.width) clone.width = source.width;
+        if (clone.height !== source.height) clone.height = source.height;
+        ctx.clearRect(0, 0, clone.width, clone.height);
+        ctx.drawImage(source, 0, 0);
+      }
+    } catch (_) {}
+  } else if (source.tagName === 'VIDEO') {
+    try {
+      if (source.srcObject && clone.srcObject !== source.srcObject) {
+        clone.srcObject = source.srcObject;
+        clone.play().catch(() => {});
+      }
+      if (source.src && clone.src !== source.src) clone.src = source.src;
+    } catch (_) {}
+  } else if (source.tagName === 'INPUT' || source.tagName === 'TEXTAREA') {
+    if (clone.value !== source.value) clone.value = source.value;
+    clone.checked = source.checked;
+  } else if (source.tagName === 'SELECT') {
+    clone.selectedIndex = source.selectedIndex;
+  }
+}
+function vrSyncEye(eye) {
+  const sourceNodes = vrSourceNodes();
+  const wrapper = eye.querySelector('.vr-root');
+  if (!wrapper) return;
+  sourceNodes.forEach((source, i) => {
+    const clone = wrapper.children[i];
+    if (!clone) return;
+    const srcAll = [source, ...source.querySelectorAll('*')];
+    const cloneAll = [clone, ...clone.querySelectorAll('*')];
+    const n = Math.min(srcAll.length, cloneAll.length);
+    for (let j = 0; j < n; j++) vrCopyNodeState(srcAll[j], cloneAll[j]);
+  });
+}
+function vrBuildEye(id) {
+  const eye = document.getElementById(id);
+  eye.innerHTML = '';
+  const wrapper = document.createElement('div');
+  wrapper.className = 'vr-root';
+  vrSourceNodes().forEach(source => {
+    const clone = source.cloneNode(true);
+    wrapper.appendChild(clone);
+  });
+  eye.appendChild(wrapper);
+  wrapper.addEventListener('input', e => {
+    const all = vrSourceNodes();
+    const source = all.find(el => el.id && el.id === e.target.id);
+    if (source && ('value' in source)) source.value = e.target.value;
+  });
+  wrapper.addEventListener('change', e => {
+    const source = vrSourceNodes().flatMap(el => [el, ...el.querySelectorAll('*')])
+      .find(el => el.id && el.id === e.target.id);
+    if (source && ('value' in source)) source.value = e.target.value;
+  });
+  vrClones.push(eye);
+}
+function enterVR() {
+  const vr = document.getElementById('vrMode');
+  if (!vr || vr.classList.contains('active')) return;
+  vrClones = [];
+  vrBuildEye('vrLeft');
+  vrBuildEye('vrRight');
+  vr.classList.add('active');
+  document.getElementById('vrLaunch').style.display = 'none';
+  vrSyncTimer = window.setInterval(() => {
+    if (!document.getElementById('vrMode').classList.contains('active')) return;
+    vrClones.forEach(vrSyncEye);
+  }, 50);
+  vrClones.forEach(vrSyncEye);
+}
 function exitVR() {
-  document.getElementById("vrMode").classList.remove("active");
-  document.getElementById("vrLaunch").style.display = "block";
-
-  if (document.fullscreenElement) {
+  const vr = document.getElementById('vrMode');
+  if (vr) vr.classList.remove('active');
+  if (vrSyncTimer) window.clearInterval(vrSyncTimer);
+  vrSyncTimer = 0;
+  ['vrLeft','vrRight'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.replaceChildren();
+  });
+  vrClones = [];
+  const launch = document.getElementById('vrLaunch');
+  if (launch) launch.style.display = 'block';
+  if (document.fullscreenElement && document.exitFullscreen) {
     document.exitFullscreen().catch(() => {});
   }
-   }
-
+}
 function vrFullscreen() {
-  const vr = document.getElementById("vrMode");
-
-  if (vr.requestFullscreen) {
-    vr.requestFullscreen().catch(() => {
-      alert("Fullscreen is not supported");
-    });
+  const vr = document.getElementById('vrMode');
+  if (!vr) return;
+  const request = vr.requestFullscreen || vr.webkitRequestFullscreen;
+  if (request) {
+    const result = request.call(vr);
+    if (result && result.catch) result.catch(() => {});
   }
 }
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') exitVR();
+});
 </script>
 <!-- SK VISION VR MODE -->
 <div id="vrMode" class="vr-mode">
   <div class="vr-header">
-    <h2>SK VISION VR</h2>
-    <button onclick="exitVR()">✕ EXIT VR</button>
+    <strong>SK VISION · STEREO VIEW</strong>
+    <button type="button" onclick="exitVR()">✕ EXIT VR</button>
   </div>
-
   <div class="vr-eyes">
-    <div class="vr-eye">
-      <div class="vr-label">LEFT EYE</div>
-      <div id="vrLeft" class="vr-dashboard"></div>
-    </div>
-
-    <div class="vr-eye">
-      <div class="vr-label">RIGHT EYE</div>
-      <div id="vrRight" class="vr-dashboard"></div>
-    </div>
+    <div class="vr-eye"><div class="vr-label">LEFT EYE</div><div id="vrLeft" class="vr-dashboard"></div></div>
+    <div class="vr-eye"><div class="vr-label">RIGHT EYE</div><div id="vrRight" class="vr-dashboard"></div></div>
   </div>
-
   <div class="vr-controls">
-    <button onclick="vrFullscreen()">⛶ FULLSCREEN</button>
-    <button onclick="exitVR()">NORMAL MODE</button>
+    <button type="button" onclick="vrFullscreen()">⛶ FULLSCREEN</button>
+    <button type="button" onclick="exitVR()">NORMAL MODE</button>
   </div>
 </div>
-   
-<button id="vrLaunch" onclick="enterVR()">
-  🥽 ENTER VR MODE
-</button>
-
+<button id="vrLaunch" type="button" onclick="enterVR()">🥽 ENTER VR MODE</button>
 <style>
-/* SK VISION VR STYLING */
-
-#vrLaunch {
-  position: fixed;
-  left: 50%;
-  bottom: 18px;
-  transform: translateX(-50%);
-  z-index: 100000;
-  background: #00e5ff;
-  color: #000;
-  padding: 14px 22px;
-  border: none;
-  border-radius: 12px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.vr-mode {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 99999;
-  background: #020713;
-  color: white;
-  font-family: Arial, sans-serif;
-}
-
-.vr-mode.active {
-  display: flex;
-  flex-direction: column;
-}
-
-.vr-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px;
-  background: #07182a;
-}
-
-.vr-eyes {
-  flex: 1;
-  display: flex;
-  min-height: 0;
-  gap: 3px;
-  padding: 5px;
-}
-
-.vr-eye {
-  width: 50%;
-  overflow: auto;
-  border: 2px solid #00e5ff;
-  border-radius: 12px;
-  background: #07111f;
-  padding: 8px;
-}
-
-.vr-controls {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  padding: 12px;
-}
+#vrLaunch{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:100000;background:#00e5ff;color:#001018;padding:14px 22px;border:0;border-radius:12px;font-weight:800}
+.vr-mode{display:none;position:fixed;inset:0;z-index:99999;background:#020713;color:#fff;font-family:Arial,sans-serif}
+.vr-mode.active{display:flex;flex-direction:column}
+.vr-header{height:42px;flex:0 0 42px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;background:#07182a;font-size:13px}
+.vr-header button,.vr-controls button{background:#12334a;color:#fff;border:1px solid #00dfff;border-radius:8px;padding:8px 12px;font-weight:700}
+.vr-eyes{flex:1;min-height:0;display:flex;gap:3px;padding:4px}
+.vr-eye{position:relative;flex:1;min-width:0;overflow:hidden;border:1px solid #00dfff;border-radius:8px;background:#000}
+.vr-label{position:absolute;z-index:100002;top:3px;left:50%;transform:translateX(-50%);font:9px Arial;color:#9fefff;background:#001a2a;padding:2px 5px;border-radius:5px;pointer-events:none}
+.vr-dashboard{position:absolute;inset:0;overflow:hidden}
+.vr-root{position:absolute;left:0;top:0;width:100vw;height:100dvh;overflow:hidden;transform-origin:top left;transform:scale(var(--vr-scale,.5));background:#000}
+.vr-root>*{box-sizing:border-box}
+.vr-controls{height:42px;flex:0 0 42px;display:flex;justify-content:center;align-items:center;gap:10px;padding:4px}
+@media(orientation:landscape){.vr-header,.vr-controls{height:34px;flex-basis:34px}}
 </style>
 </body>
 </html>
