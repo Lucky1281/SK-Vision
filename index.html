@@ -17,7 +17,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 #cam,#env,#gl,#fx,#hands{position:fixed;inset:0;width:100%;height:100%}
-#cam{object-fit:cover;transition:opacity .5s}
+#cam{object-fit:cover;transition:opacity .25s;background:#000;opacity:0}
 #env{display:none}
 #gl,#fx,#hands{pointer-events:none}
 #gl{z-index:3}#fx{z-index:4}#hands{z-index:5}
@@ -1220,8 +1220,18 @@ $('#go').addEventListener('click', async () => {
   try {
     st('Opening camera…');
     const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 640}, height: {ideal: 480}, frameRate: {ideal: 24, max: 30}}});
-    cam.srcObject = s; await cam.play();
-    if (!cam.videoWidth) await new Promise(resolve => { cam.addEventListener('loadedmetadata', resolve, {once:true}); setTimeout(resolve, 2500); });
+    cam.srcObject = s;
+    await cam.play();
+    /* Wait for a real camera frame before revealing the scene; avoids blank/white startup flashes. */
+    if (cam.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+      await new Promise(resolve => {
+        const done = () => resolve();
+        cam.addEventListener('loadeddata', done, {once:true});
+        setTimeout(done, 5000);
+      });
+    }
+    if (cam.videoWidth > 0 && cam.videoHeight > 0) cam.style.opacity = '1';
+    else throw new Error('Camera frame not ready');
   } catch {
     st('Camera blocked. Open this link in Safari and allow camera access.'); $('#go').disabled = false; return;
   }
@@ -1292,6 +1302,15 @@ function vrBuildEye(id) {
     }
   });
   eye.appendChild(wrapper);
+  /* Forward taps on the cloned Menu, Photo and Sound buttons to the real app controls. */
+  wrapper.addEventListener('click', e => {
+    const cloneButton = e.target.closest('[data-act]');
+    if (!cloneButton) return;
+    const pair = pairs.find(([src, copy]) => copy === cloneButton);
+    if (pair && ['menu','snap','sound'].includes(pair[0].dataset.act)) {
+      e.preventDefault(); e.stopPropagation(); pair[0].click();
+    }
+  });
   wrapper.addEventListener('input', e => {
     const source = pairs.find(([src]) => src.id && src.id === e.target.id)?.[0];
     if (source && ('value' in source)) source.value = e.target.value;
@@ -1378,8 +1397,12 @@ document.addEventListener('keydown', e => {
 .vr-dashboard{position:absolute;inset:0;overflow:hidden}
 .vr-root{position:absolute;left:0;top:0;width:100vw;height:100dvh;overflow:hidden;transform-origin:top left;transform:scaleX(.5) scaleY(1);background:#000}
 .vr-root>*{box-sizing:border-box}
-/* Clean headset view: keep navigation, HUD and floating app icons out of both eyes */
-.vr-root #topNav,.vr-root #worldQuick,.vr-root #hud,.vr-root #vrLaunch{display:none!important}
+/* Keep the dual-eye view clean, but retain Menu, Photo and Sound controls */
+.vr-root #topNav,.vr-root #worldQuick,.vr-root #vrLaunch{display:none!important}
+.vr-root #hud{display:block!important;z-index:50;pointer-events:none}
+.vr-root #chip,.vr-root .tbar,.vr-root #toast,.vr-root #ring{display:none!important}
+.vr-root #menuBtn,.vr-root #shotBtn,.vr-root #sndBtn{display:block!important;pointer-events:auto;z-index:60}
+.vr-root #menu{pointer-events:auto;z-index:61}
 .vr-root #world{inset:0}
 
 .vr-controls{height:42px;flex:0 0 42px;display:flex;justify-content:center;align-items:center;gap:10px;padding:4px}
