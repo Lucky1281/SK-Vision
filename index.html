@@ -163,8 +163,8 @@ body:not(.started) #topNav,body:not(.started) #worldQuick,body:not(.started) #hu
 #start .onboard-page.active{display:flex;flex-direction:column;justify-content:flex-end;animation:onboardIn .28s ease}
 #start .onboard-dots,#start .start-foot{text-shadow:0 2px 8px #000}
 
-#start .onboard-page{display:none}
-#start .onboard-page.active{display:block;animation:onboardIn .28s ease}
+#start .onboard-page{display:none;box-sizing:border-box;min-height:min(76dvh,690px);background-size:cover;background-position:center;background-repeat:no-repeat}
+#start .onboard-page.active{display:flex;flex-direction:column;justify-content:flex-end;animation:onboardIn .28s ease}
 @keyframes onboardIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
 #start .onboard-highlight{padding:18px;margin:20px 0;border:1px solid rgba(100,210,255,.18);border-radius:16px;background:rgba(0,190,230,.07);color:#bfeeff;font-size:14px;line-height:1.6}
 #start .onboard-next,#start .onboard-back{min-height:52px;padding:0 17px;border-radius:14px;font-size:13px;font-weight:900;letter-spacing:.5px}
