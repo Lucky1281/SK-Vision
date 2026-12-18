@@ -153,6 +153,16 @@ body:not(.started) #topNav,body:not(.started) #worldQuick,body:not(.started) #hu
 #start .device-chip{display:inline-flex;align-items:center;margin:-7px 0 17px;padding:7px 11px;border:1px solid rgba(125,205,245,.2);border-radius:999px;background:rgba(120,190,230,.07);color:#a9d9ee;font-size:11px}
 
 #start .onboarding-card{width:min(100%,470px)}
+
+/* Full-bleed supplied artwork for the three onboarding screens */
+#start .onboarding-card{padding:0;background:transparent;border:0;box-shadow:none;overflow:hidden;max-height:calc(100dvh - 44px)}
+#start .onboard-page{display:none;min-height:min(76dvh,690px);padding:clamp(22px,5vw,34px);border:1px solid rgba(140,220,255,.25);border-radius:26px;background-size:cover;background-position:center;background-repeat:no-repeat;box-shadow:0 24px 80px rgba(0,0,0,.48)}
+#start .onboard-page[data-page="0"]{background-image:linear-gradient(180deg,rgba(3,8,18,.28),rgba(3,8,18,.90)),url("assets/welcome-vr.jpg")}
+#start .onboard-page[data-page="1"]{background-image:linear-gradient(180deg,rgba(3,8,18,.25),rgba(3,8,18,.92)),url("assets/explore-worlds.jpg")}
+#start .onboard-page[data-page="2"]{background-image:linear-gradient(180deg,rgba(3,8,18,.30),rgba(3,8,18,.94)),url("assets/permissions-setup.jpg")}
+#start .onboard-page.active{display:flex;flex-direction:column;justify-content:flex-end;animation:onboardIn .28s ease}
+#start .onboard-dots,#start .start-foot{text-shadow:0 2px 8px #000}
+
 #start .onboard-page{display:none}
 #start .onboard-page.active{display:block;animation:onboardIn .28s ease}
 @keyframes onboardIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
