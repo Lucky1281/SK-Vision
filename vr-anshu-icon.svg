@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071629"/><stop offset="1" stop-color="#02050d"/></linearGradient>
+ <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#65f2ff"/><stop offset=".52" stop-color="#168bdc"/><stop offset="1" stop-color="#123e83"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<circle cx="256" cy="220" r="170" fill="#062e4a" opacity=".42"/>
+<path d="M78 196 Q82 154 130 146 L382 146 Q430 154 434 196 L420 296 Q414 339 374 344 L311 344 Q287 344 270 316 L242 316 Q225 344 201 344 L138 344 Q98 339 92 296 Z" fill="#07101d" stroke="#62eaff" stroke-width="17" filter="url(#glow)"/>
+<path d="M112 196 Q116 174 144 171 L221 171 Q244 174 246 199 L236 272 Q233 296 210 299 L146 299 Q122 297 119 272 Z" fill="url(#lens)"/>
+<path d="M266 199 Q268 174 291 171 L368 171 Q396 174 400 196 L393 272 Q390 297 366 299 L302 299 Q279 296 276 272 Z" fill="url(#lens)"/>
+<path d="M244 222 Q256 209 268 222 L268 259 Q256 273 244 259 Z" fill="#62efff"/>
+<path d="M139 196 L195 180 M296 194 L359 180" stroke="#d7fbff" stroke-width="10" stroke-linecap="round" opacity=".75"/>
+<text x="256" y="411" fill="#f5fbff" font-family="Arial,sans-serif" font-size="47" font-weight="800" text-anchor="middle" letter-spacing="2">VR ANSHU</text>
+<text x="256" y="450" fill="#62eaff" font-family="Arial,sans-serif" font-size="21" font-weight="700" text-anchor="middle" letter-spacing="7">PROJECT</text>
+</svg>
