@@ -51,6 +51,12 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
+      - name: Generate branded Android launcher icons
+        run: |
+          mkdir -p resources
+          cp icon-512.png resources/icon.png
+          npx capacitor-assets generate --android
+
       - name: Set Android permissions and target API
         run: python3 scripts/prepare-android.py
 
