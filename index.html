@@ -1419,7 +1419,6 @@ $('#go').addEventListener('click', async () => {
 <script>
 /* SK VISION VR — live dual-eye mirror */
 let vrSyncTimer = 0;
-let vrClones = [];
 let vrSyncJobs = [];
 
 function vrSourceNodes() {
@@ -1438,7 +1437,7 @@ function vrSyncEye(job) {
     if (source.hidden !== clone.hidden) clone.hidden = source.hidden;
     if (source.tagName === 'CANVAS' && source.width && source.height) {
       try {
-        const ratio = Math.min(1, 720 / Math.max(source.width, 1), 405 / Math.max(source.height, 1));
+        const ratio = Math.min(1, 480 / Math.max(source.width, 1), 270 / Math.max(source.height, 1));
         const cw = Math.max(1, Math.round(source.width * ratio));
         const ch = Math.max(1, Math.round(source.height * ratio));
         if (clone.width !== cw) clone.width = cw;
@@ -1495,13 +1494,11 @@ function vrBuildEye(id) {
     const source = pairs.find(([src]) => src.id && src.id === e.target.id)?.[0];
     if (source && ('value' in source)) source.value = e.target.value;
   });
-  vrClones.push(eye);
   vrSyncJobs.push({eye, pairs});
 }
 function enterVR() {
   const vr = document.getElementById('vrMode');
   if (!vr || vr.classList.contains('active')) return;
-  vrClones = [];
   vrSyncJobs = [];
   vrBuildEye('vrLeft');
   vrBuildEye('vrRight');
@@ -1524,7 +1521,6 @@ function exitVR() {
     const el = document.getElementById(id);
     if (el) el.replaceChildren();
   });
-  vrClones = [];
   vrSyncJobs = [];
   const launch = document.getElementById('vrLaunch');
   if (launch) launch.style.display = 'block';
