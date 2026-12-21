@@ -1,12 +1,12 @@
-# SK Vision Android build
+# Lucky Android build
 
 This repository builds the existing web experience into an Android app with Capacitor using GitHub Actions. A computer is not required for the cloud build.
 
 ## Run a build
 1. Open the repository's **Actions** tab.
-2. Select **Build SK Vision for Android**.
+2. Select **Build Lucky for Android**.
 3. Tap **Run workflow** on the main branch.
-4. Wait for the workflow to finish, then open its run and download **sk-vision-android-build** under Artifacts.
+4. Wait for the workflow to finish, then open its run and download **lucky-android-build** under Artifacts.
 
 The debug APK is for private testing only. The release AAB is unsigned unless the four Android signing secrets below are configured.
 
@@ -22,7 +22,7 @@ Add these GitHub Actions repository secrets:
 When all four secrets exist, the workflow signs the release AAB. Keep secure backups of the keystore and passwords; losing them can block future updates.
 
 ## App identity
-- Display name: SK Vision
+- Display name: Lucky
 - Android application ID: com.skvision.app
 
 The application ID becomes the app's permanent Play Store identity after publication. Confirm it before the first store upload.
