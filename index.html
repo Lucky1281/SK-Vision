@@ -31,6 +31,14 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -
 .scr{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .scr iframe{width:100%;height:100%;border:0;display:block}
 .scr canvas{width:100%;height:100%;display:block;background:#000}
+.panel.cinema-mode{position:relative!important;isolation:isolate;width:1080px!important;padding:34px 42px 26px!important;border:2px solid rgba(255,205,130,.35);border-radius:30px;background:radial-gradient(ellipse at 50% 35%,#25202a 0%,#100d16 58%,#050408 100%);box-shadow:0 0 55px rgba(255,170,90,.16),0 35px 100px #000b}
+.panel.cinema-mode:before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:linear-gradient(90deg,#5a101d 0%,#240811 8%,transparent 19%,transparent 81%,#240811 92%,#5a101d 100%);pointer-events:none}
+.panel.cinema-mode:after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:100px;border-radius:0 0 28px 28px;background:radial-gradient(ellipse at 50% 100%,#34202a 0%,#120d15 65%,transparent 72%);pointer-events:none}
+.panel.cinema-mode .scr{width:100%;aspect-ratio:16/9;border:5px solid #b68a58;border-radius:7px;box-shadow:0 0 0 2px #281a16,0 0 38px rgba(255,188,112,.32);position:relative;z-index:1}
+.panel.cinema-mode .grab{height:22px}
+.panel.cinema-mode .bar{position:relative;z-index:2;gap:8px}
+.panel.cinema-mode .bar button{min-height:48px;font-size:16px;padding:0 15px}
+.panel.cinema-mode .bar button[data-act="cinema"]{background:#8a5a28;color:#fff;border-color:#d5a66c}
 .grab{height:34px;display:flex;align-items:center;justify-content:center}
 .grab::after{content:"";width:150px;height:9px;border-radius:9px;background:rgba(255,255,255,.4)}
 .held .grab::after{background:var(--acc)}
@@ -379,7 +387,7 @@ const vid = makePanel(`
   <div class="grab"></div>
   <div class="bar">
     <button data-act="back">−10s</button><button data-act="play" class="playB">Play</button><button data-act="fwd">+10s</button>
-    <button data-act="flat" data-p="vid">👆 Touch</button><button data-act="mute" class="muteB">Sound on</button><button data-act="closer">Bigger</button><button data-act="farther">Smaller</button>
+    <button data-act="flat" data-p="vid">👆 Touch</button><button data-act="mute" class="muteB">Sound on</button><button data-act="cinema" class="cinemaB">🎬 Cinema Hall</button><button data-act="closer">Bigger</button><button data-act="farther">Smaller</button>
   </div>`, 760, '', 1950);
 const info = makePanel(`
   <h2>Hand controls</h2>
@@ -520,6 +528,21 @@ addEventListener('message', e => {
   syncBtns();
 });
 function syncBtns(){ q(vid, '.playB').textContent = ytState === 1 ? 'Pause' : 'Play'; q(vid, '.muteB').textContent = muted ? 'Sound on' : 'Mute'; }
+let cinemaActive = false, cinemaSaved = null;
+function toggleCinema(){
+  if (!cinemaActive) {
+    cinemaSaved = {width: vid.element.style.width, scale: vid.scale.x, dist: vid.userData.dist};
+    cinemaActive = true; vid.element.classList.add('cinema-mode'); vid.element.style.width = '1080px';
+    vid.scale.setScalar(Math.min(vid.scale.x || 1, 1.25)); vid.userData.dist = Math.max(vid.userData.dist, 2150);
+    place(vid, fwd(), vid.userData.dist); q(vid, '.cinemaB').textContent = '✕ Exit Cinema';
+    toast('Cinema Hall on · use VR dual mode for the big-screen view');
+  } else {
+    cinemaActive = false; vid.element.classList.remove('cinema-mode');
+    vid.element.style.width = cinemaSaved?.width || '760px'; vid.scale.setScalar(cinemaSaved?.scale || 1);
+    vid.userData.dist = cinemaSaved?.dist || 1950; place(vid, fwd(), vid.userData.dist);
+    q(vid, '.cinemaB').textContent = '🎬 Cinema Hall'; cinemaSaved = null; toast('Cinema Hall off');
+  }
+}
 function parseId(s){
   s = (s || '').trim();
   const m = s.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);
@@ -924,6 +947,7 @@ const acts = {
   ride: () => { if(rideActive){rideActive=false;rideSpeed=0;$('#rideBtn').textContent='🏍 Start Ride';toast('Ride stopped');}else startRide(); },
   rideCenter: () => { if(!ori){toast('Motion is not active');return;}rideBaseBeta=ori.beta;rideBaseGamma=ori.gamma;toast('Tilt controls recalibrated'); },
   play: () => ytCmd(ytState === 1 ? 'pauseVideo' : 'playVideo'),
+  cinema: () => toggleCinema(),
   back: () => ytCmd('seekTo', [Math.max(0, ytTime - 10), true]),
   fwd: () => ytCmd('seekTo', [ytTime + 10, true]),
   mute: () => { ytCmd(muted ? 'unMute' : 'mute'); muted = !muted; syncBtns(); if (!muted) toast('Silent? Tap the Unmute button on the video itself once with your finger'); },
@@ -1410,6 +1434,7 @@ function vrSyncEye(job) {
     const source = pair[0], clone = pair[1];
     const styleText = source.style.cssText;
     if (styleText !== pair[2]) { clone.style.cssText = styleText; pair[2] = styleText; }
+    if (clone.className !== source.className) clone.className = source.className;
     if (source.hidden !== clone.hidden) clone.hidden = source.hidden;
     if (source.tagName === 'CANVAS' && source.width && source.height) {
       try {
