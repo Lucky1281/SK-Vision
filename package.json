@@ -2,7 +2,7 @@
   "name": "sk-vision-android",
   "version": "1.0.0",
   "private": true,
-  "description": "Android build wrapper for SK Vision",
+  "description": "Android build wrapper for Lucky",
   "scripts": {
     "build:android": "node scripts/prepare-web.mjs && cap sync android"
   },
