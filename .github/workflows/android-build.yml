@@ -1,4 +1,4 @@
-name: Build SK Vision for Android
+name: Build Lucky for Android
 
 on:
   workflow_dispatch:
@@ -93,7 +93,7 @@ jobs:
       - name: Upload Android build files
         uses: actions/upload-artifact@v4
         with:
-          name: sk-vision-android-build
+          name: lucky-android-build
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/bundle/release/app-release.aab
