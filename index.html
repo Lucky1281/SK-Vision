@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Anshu Project</title>
+<title>Lucky Project</title>
 <style>
 /* VOICE: playful tech demo, Quest-like calm glass
    IDEA: a mixed-reality headset home screen living in your room
@@ -106,7 +106,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 /* Keep the experience controls hidden until Start and permissions succeed */
 body:not(.started) #topNav,body:not(.started) #worldQuick,body:not(.started) #hud{display:none}
 
-/* Anshu Project immersive navigation */
+/* Lucky Project immersive navigation */
 #topNav{position:fixed;z-index:20;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
 #brandMark,#mainNav,#vrStatus{pointer-events:auto;background:rgba(3,10,20,.78);border:1px solid rgba(104,208,255,.35);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 8px 28px #0008}
 #brandMark{border-radius:18px;padding:8px 13px;min-width:0}
@@ -224,7 +224,7 @@ body:not(.started) #topNav,body:not(.started) #worldQuick,body:not(.started) #hu
 <canvas id="hands"></canvas>
 
 <div id="topNav">
-  <div id="brandMark"><b>🥽 VR Anshu Project</b><small>360° · Explore · Experience</small></div>
+  <div id="brandMark"><b>🥽 VR Lucky Project</b><small>360° · Explore · Experience</small></div>
   <nav id="mainNav" aria-label="Main navigation">
     <button data-act="navHome" class="sel">⌂ Home</button>
     <button data-act="navWorld">◎ World</button>
@@ -280,7 +280,7 @@ body:not(.started) #topNav,body:not(.started) #worldQuick,body:not(.started) #hu
   <button id="menuBtn" data-act="menu">☰ All Features</button>
   <button id="shotBtn" class="hudb" data-act="snap" style="left:14px">📸</button>
   <button id="sndBtn" class="hudb" data-act="sound" style="left:88px">🔊</button>
-  <div id="shot" hidden><img id="shotImg" alt="Anshu Project snapshot"><p>Long-press the picture to save it to Photos</p>
+  <div id="shot" hidden><img id="shotImg" alt="Lucky Project snapshot"><p>Long-press the picture to save it to Photos</p>
     <div class="row" style="justify-content:center"><button id="shareB">Share</button><button data-act="shotClose">Close</button></div></div>
 </div>
 
@@ -289,7 +289,7 @@ body:not(.started) #topNav,body:not(.started) #worldQuick,body:not(.started) #hu
     <div class="onboard-page active" data-page="0">
       <div class="welcome-tag">🥽 YOUR PERSONAL VR SPACE</div>
       <div class="welcome-kicker">WELCOME TO</div>
-      <h1>Anshu <span>Project</span></h1>
+      <h1>Lucky <span>Project</span></h1>
       <p class="intro">Your iPhone as a mini mixed-reality headset. Camera passthrough, hand tracking, floating screens, 3D objects and games, all in the browser.</p>
       <div class="device-chip" id="deviceInfo">📱 Checking your device…</div>
       <div class="onboard-highlight">A new way to explore, interact and experience your digital world.</div>
@@ -936,7 +936,7 @@ const acts = {
   voice: e => voiceToggle(e),
   handsToggle: e => { handsPaused = !handsPaused; if(handsPaused) res = null; e.textContent = handsPaused ? '✋ Hand Tracking: Off' : '✋ Hand Tracking: On'; toast(handsPaused ? 'Hand tracking paused; touch controls remain active' : 'Hand tracking resumed'); },
   ecoToggle: e => { ecoMode = !ecoMode; e.textContent = ecoMode ? '⚡ Performance: Saver' : '⚡ Performance: Normal'; toast(ecoMode ? 'Low-load mode on: hand detection reduced to save CPU' : 'Normal tracking speed restored'); },
-  navHome: () => { document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('sel',b.dataset.act==='navHome')); toggleMenu(false); toast('Welcome to Anshu Project'); },
+  navHome: () => { document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('sel',b.dataset.act==='navHome')); toggleMenu(false); toast('Welcome to Lucky Project'); },
   navWorld: () => { document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('sel',b.dataset.act==='navWorld')); toggleMenu(true); $('#menu').scrollTo({top:$('#menu').scrollHeight,behavior:'smooth'}); },
   navYoutube: () => { document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('sel',b.dataset.act==='navYoutube')); front(vid); toast('YouTube screen opened'); },
   navGames: () => { document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('sel',b.dataset.act==='navGames')); startGame(); },
@@ -966,7 +966,7 @@ const acts = {
   maps: () => { openWeb('https://maps.google.com/maps?q=Coimbatore&output=embed'); front(web); },
   kb: () => front(kb, -.12), 
   worldT: () => setWorld(world === 'room' ? 'space' : 'room'),
-  ext: e => { const w = window.open(e.dataset.u, '_blank'); if (!w) toast('Tap that icon with your finger to open it (it leaves Anshu Project)'); },
+  ext: e => { const w = window.open(e.dataset.u, '_blank'); if (!w) toast('Tap that icon with your finger to open it (it leaves Lucky Project)'); },
   key: e => { kText += e.dataset.k; kShow(); }, bksp: () => { kText = kText.slice(0, -1); kShow(); },
   kClear: () => { kText = ''; kShow(); }, kClose: () => { kb.element.hidden = true; },
   kGo: () => { if (!kText.trim()) return toast('Type something first'); openWeb(kText.trim()); front(web); },
@@ -1317,12 +1317,12 @@ function snapshot(){
   gl.render(glScene, camera); x.drawImage($('#gl'), 0, 0, W, H);
   x.drawImage(fxc, 0, 0, W, H); x.drawImage(hc, 0, 0, W, H);
   x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(W - 128, H - 40, 116, 28);
-  x.fillStyle = '#5ee0ff'; x.font = '700 15px -apple-system,system-ui,sans-serif'; x.textAlign = 'center'; x.fillText('Anshu Project', W - 70, H - 25);
+  x.fillStyle = '#5ee0ff'; x.font = '700 15px -apple-system,system-ui,sans-serif'; x.textAlign = 'center'; x.fillText('Lucky Project', W - 70, H - 25);
   const url = c.toDataURL('image/jpeg', .9);
   $('#shotImg').src = url; $('#shot').hidden = false; hideRing(); toggleMenu(false);
   $('#shareB').onclick = async () => {
     try { const blob = await (await fetch(url)).blob(), f = new File([blob], 'anshu-project.jpg', {type: 'image/jpeg'});
-      if (navigator.canShare && navigator.canShare({files: [f]})) await navigator.share({files: [f], title: 'Anshu Project'}); else toast('Long-press the picture to save it');
+      if (navigator.canShare && navigator.canShare({files: [f]})) await navigator.share({files: [f], title: 'Lucky Project'}); else toast('Long-press the picture to save it');
     } catch {}
   };
 }
@@ -1416,7 +1416,7 @@ $('#go').addEventListener('click', async () => {
 }
 </script>
 <script>
-/* SK VISION VR — live dual-eye mirror */
+/* LUCKY VR — live dual-eye mirror */
 let vrSyncTimer = 0;
 let vrSyncJobs = [];
 
@@ -1537,10 +1537,10 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') exitVR();
 });
 </script>
-<!-- SK VISION VR MODE -->
+<!-- LUCKY VR MODE -->
 <div id="vrMode" class="vr-mode">
   <div class="vr-header">
-    <strong>VR ANSHU PROJECT · STEREO VIEW</strong>
+    <strong>VR LUCKY PROJECT · STEREO VIEW</strong>
     <button type="button" onclick="exitVR()">✕ EXIT VR</button>
   </div>
   <div class="vr-eyes">
