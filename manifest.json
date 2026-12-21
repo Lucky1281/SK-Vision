@@ -1,7 +1,7 @@
 {
-  "name": "VR Anshu Project",
-  "short_name": "VR Anshu",
-  "description": "VR Anshu Project 360 degree immersive experience",
+  "name": "Lucky Project",
+  "short_name": "Lucky",
+  "description": "Lucky 360 degree immersive experience",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
