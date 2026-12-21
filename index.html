@@ -1438,7 +1438,7 @@ function vrSyncEye(job) {
     if (source.hidden !== clone.hidden) clone.hidden = source.hidden;
     if (source.tagName === 'CANVAS' && source.width && source.height) {
       try {
-        const ratio = Math.min(1, 960 / Math.max(source.width, 1), 540 / Math.max(source.height, 1));
+        const ratio = Math.min(1, 720 / Math.max(source.width, 1), 405 / Math.max(source.height, 1));
         const cw = Math.max(1, Math.round(source.width * ratio));
         const ch = Math.max(1, Math.round(source.height * ratio));
         if (clone.width !== cw) clone.width = cw;
@@ -1511,7 +1511,7 @@ function enterVR() {
   vrSyncTimer = window.setInterval(() => {
     if (!document.getElementById('vrMode').classList.contains('active')) return;
     vrSyncJobs.forEach(vrSyncEye);
-  }, 260);
+  }, 400);
   vrSyncJobs.forEach(vrSyncEye);
 }
 function exitVR() {
