@@ -1422,10 +1422,10 @@ let vrSyncTimer = 0;
 let vrSyncJobs = [];
 
 function vrSourceNodes() {
-  return Array.from(document.body.children).filter(el =>
-    !['vrMode','vrLaunch'].includes(el.id) &&
-    !['SCRIPT','STYLE'].includes(el.tagName)
-  );
+  // Only mirror the live scene, floating panels and essential controls.
+  // Skip navigation, onboarding, photo preview and other UI that VR hides anyway.
+  const needed = new Set(['cam','env','gl','world','fx','hands','hud']);
+  return Array.from(document.body.children).filter(el => needed.has(el.id));
 }
 function vrSyncEye(job) {
   if (!job || !job.eye.isConnected) return;
