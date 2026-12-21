@@ -14,4 +14,4 @@ for (const file of [
 }
 
 await cp("assets", "www/assets", { recursive: true });
-console.log("SK Vision web files copied into www/.");
+console.log("Lucky web files copied into www/.");
