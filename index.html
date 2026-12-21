@@ -496,7 +496,7 @@ function layout(){
   place(web, f.clone().applyAxisAngle(UP, -0.7), web.userData.dist);
   place(clock, f.clone().applyAxisAngle(UP, 0.6).add(new THREE.Vector3(0, .22, 0)), clock.userData.dist);
 }
-function resizeP(o, k){ o.userData.dist = THREE.MathUtils.clamp(o.userData.dist * k, 420, 3000); place(o, o.position.clone(), o.userData.dist); }
+function resizeP(o, k){ const next = (o.scale.x || 1) / k; o.scale.setScalar(THREE.MathUtils.clamp(next, .55, 2.5)); }
 
 /* ---------- YouTube via the embed's postMessage API ---------- */
 let ytState = -1, ytTime = 0, muted = true;
@@ -1021,10 +1021,9 @@ function dragTo(x, y){
   else { drag.o.rotation.y = drag.ry + (x - drag.x0) * .012; drag.o.rotation.x = drag.rx + (y - drag.y0) * .012; }
 }
 function twoHandScale(span){
-  if (!drag.span0){ drag.span0 = span; drag.d0 = drag.kind === 'panel' ? drag.o.userData.dist : drag.o.scale.x; }
+  if (!drag.span0){ drag.span0 = span; drag.d0 = drag.kind === 'panel' ? drag.o.scale.x : drag.o.scale.x; }
   const k = span / drag.span0;
-  if (drag.kind === 'panel') drag.o.userData.dist = THREE.MathUtils.clamp(drag.d0 / k, 420, 3000);
-  else drag.o.scale.setScalar(THREE.MathUtils.clamp(drag.d0 * k, .3, 4));
+  drag.o.scale.setScalar(THREE.MathUtils.clamp(drag.d0 * k, drag.kind === 'panel' ? .55 : .3, drag.kind === 'panel' ? 2.5 : 4));
 }
 /* finger fallback on screens and objects */
 let touchDrag = false;
@@ -1223,7 +1222,7 @@ const abs = a => new THREE.Vector3().fromArray(a).applyAxisAngle(UP, homeYaw);
 function saveLayout(){
   try {
     const L = {world, yt: ytId, web: webHist[webHist.length - 1] || '', panels: {}, objs: [], strokes: []};
-    for (const [k, o] of Object.entries(NAMED)) L.panels[k] = {p: rel(o.position), d: Math.round(o.userData.dist), h: !!o.element.hidden};
+    for (const [k, o] of Object.entries(NAMED)) L.panels[k] = {p: rel(o.position), d: Math.round(o.userData.dist), s: +o.scale.x.toFixed(2), h: !!o.element.hidden};
     L.objs = objects.map(o => ({k: o.userData.kind, p: rel(o.position), s: +o.scale.x.toFixed(2), r: [+o.rotation.x.toFixed(2), +o.rotation.y.toFixed(2)]}));
     const keyOf = o => Object.keys(NAMED).find(k => NAMED[k] === o);
     L.strokes = !keepDraw ? [] : strokes.slice(-80).map(s => s.panel ? {c: s.c, on: keyOf(s.panel), pts: s.pts.map(v => v.toArray().map(n => Math.round(n)))} : {c: s.c, pts: s.pts.map(rel)});
@@ -1236,7 +1235,7 @@ function restoreLayout(){
   if (!L){ layout(); toast('Pinch Play to start, then tap 🔊 (bottom left) for sound'); return false; }
   for (const [k, v] of Object.entries(L.panels || {})){
     const o = NAMED[k]; if (!o || !v.p) continue;
-    o.userData.dist = v.d || o.userData.dist; o.position.copy(abs(v.p)); o.lookAt(0, 0, 0); o.element.hidden = !!v.h;
+    o.userData.dist = v.d || o.userData.dist; o.scale.setScalar(THREE.MathUtils.clamp(v.s || 1, .55, 2.5)); o.position.copy(abs(v.p)); o.lookAt(0, 0, 0); o.element.hidden = !!v.h;
   }
   if (L.web){ webHist.push(L.web); q(web, '.wf').src = L.web; q(web, '.wOpen').href = L.web; }
   if (!sp.element.hidden) spInit();
@@ -1407,15 +1406,20 @@ function vrSourceNodes() {
 }
 function vrSyncEye(job) {
   if (!job || !job.eye.isConnected) return;
-  for (const [source, clone] of job.pairs) {
-    if (source.style.cssText !== clone.style.cssText) clone.style.cssText = source.style.cssText;
+  for (const pair of job.pairs) {
+    const source = pair[0], clone = pair[1];
+    const styleText = source.style.cssText;
+    if (styleText !== pair[2]) { clone.style.cssText = styleText; pair[2] = styleText; }
     if (source.hidden !== clone.hidden) clone.hidden = source.hidden;
     if (source.tagName === 'CANVAS' && source.width && source.height) {
       try {
-        if (clone.width !== source.width) clone.width = source.width;
-        if (clone.height !== source.height) clone.height = source.height;
+        const ratio = Math.min(1, 960 / Math.max(source.width, 1), 540 / Math.max(source.height, 1));
+        const cw = Math.max(1, Math.round(source.width * ratio));
+        const ch = Math.max(1, Math.round(source.height * ratio));
+        if (clone.width !== cw) clone.width = cw;
+        if (clone.height !== ch) clone.height = ch;
         const ctx = clone.getContext('2d');
-        if (ctx) ctx.drawImage(source, 0, 0);
+        if (ctx) ctx.drawImage(source, 0, 0, cw, ch);
       } catch (_) {}
     } else if (source.tagName === 'VIDEO') {
       try {
@@ -1444,7 +1448,7 @@ function vrBuildEye(id) {
     const srcAll = [source, ...source.querySelectorAll('*')];
     const cloneAll = [clone, ...clone.querySelectorAll('*')];
     for (let i = 0; i < Math.min(srcAll.length, cloneAll.length); i++) {
-      pairs.push([srcAll[i], cloneAll[i]]);
+      pairs.push([srcAll[i], cloneAll[i], srcAll[i].style.cssText]);
     }
   });
   eye.appendChild(wrapper);
@@ -1482,7 +1486,7 @@ function enterVR() {
   vrSyncTimer = window.setInterval(() => {
     if (!document.getElementById('vrMode').classList.contains('active')) return;
     vrSyncJobs.forEach(vrSyncEye);
-  }, 160);
+  }, 260);
   vrSyncJobs.forEach(vrSyncEye);
 }
 function exitVR() {
