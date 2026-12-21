@@ -1321,7 +1321,7 @@ function snapshot(){
   const url = c.toDataURL('image/jpeg', .9);
   $('#shotImg').src = url; $('#shot').hidden = false; hideRing(); toggleMenu(false);
   $('#shareB').onclick = async () => {
-    try { const blob = await (await fetch(url)).blob(), f = new File([blob], 'anshu-project.jpg', {type: 'image/jpeg'});
+    try { const blob = await (await fetch(url)).blob(), f = new File([blob], 'lucky-project.jpg', {type: 'image/jpeg'});
       if (navigator.canShare && navigator.canShare({files: [f]})) await navigator.share({files: [f], title: 'Lucky Project'}); else toast('Long-press the picture to save it');
     } catch {}
   };
